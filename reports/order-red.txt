@@ -1,0 +1,198 @@
+TAP version 13
+# Subtest: cities rank before plant size; plant size breaks a city tie
+not ok 1 - cities rank before plant size; plant size breaks a city tie
+  ---
+  duration_ms: 3.2695
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:8:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'plant-tie-winner',
+    +   'city-winner',
+    -   'city-winner',
+    -   'plant-tie-winner',
+        'plant-tie-loser',
+        'city-loser'
+      ]
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'city-winner'
+    1: 'plant-tie-winner'
+    2: 'plant-tie-loser'
+    3: 'city-loser'
+  actual:
+    0: 'plant-tie-winner'
+    1: 'city-winner'
+    2: 'plant-tie-loser'
+    3: 'city-loser'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:16:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.start (node:internal/test_runner/test:833:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: zero cities and zero plant number are valid lower-bound inputs
+not ok 2 - zero cities and zero plant number are valid lower-bound inputs
+  ---
+  duration_ms: 0.484583
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:21:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'zero',
+    +   'one'
+    -   'one',
+    -   'zero'
+      ]
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'one'
+    1: 'zero'
+  actual:
+    0: 'zero'
+    1: 'one'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:22:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: a larger plant does not outrank a player with more cities
+ok 3 - a larger plant does not outrank a player with more cities
+  ---
+  duration_ms: 0.091625
+  ...
+# Subtest: duplicate player IDs are rejected
+not ok 4 - duplicate player IDs are rejected
+  ---
+  duration_ms: 0.183542
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:35:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception (RangeError).'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:36:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+# Subtest: negative cities is rejected
+not ok 5 - negative cities is rejected
+  ---
+  duration_ms: 0.07575
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:43:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception (RangeError).'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:45:12)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+# Subtest: noninteger cities is rejected
+not ok 6 - noninteger cities is rejected
+  ---
+  duration_ms: 0.20975
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:48:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception (RangeError).'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:50:12)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+# Subtest: negative highestPlant is rejected
+not ok 7 - negative highestPlant is rejected
+  ---
+  duration_ms: 0.394083
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:43:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception (RangeError).'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:45:12)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+# Subtest: noninteger highestPlant is rejected
+not ok 8 - noninteger highestPlant is rejected
+  ---
+  duration_ms: 0.052
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:48:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception (RangeError).'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:50:12)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+# Subtest: exhaustive shard 0/4: rank keys independently
+not ok 9 - exhaustive shard 0/4: rank keys independently
+  ---
+  duration_ms: 1.067959
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:78:1'
+  failureType: 'testCodeFailure'
+  error: 'adjacent output keys are descending: c before d'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/order/order.test.mjs:92:18)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 1
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147.366625
