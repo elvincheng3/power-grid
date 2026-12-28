@@ -1,5 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse, type Server } from 'node:http';
 import type { CommandReceipt, GameStore, StoredEvent } from '../contracts/store.js';
+import type { InternalGameSnapshot } from '../contracts/projection.js';
+import { projectSnapshot } from '../engine/projection.js';
 
 const ENGINE_VERSION = '0.0.1';
 const MAX_JSON_BODY_BYTES = 1024 * 1024; // 1 MiB
@@ -167,6 +169,36 @@ export function createGameServer(store: GameStore): Server {
         error: result.reason,
         ...(result.currentRevision !== undefined ? { currentRevision: result.currentRevision } : {}),
       });
+      return;
+    }
+
+    const viewMatch = /^\/games\/([^/]+)\/view$/.exec(pathname);
+    if (method === 'GET' && viewMatch) {
+      const gameId = safeDecodeSegment(viewMatch[1] ?? '');
+      if (gameId === null || gameId.length === 0) {
+        sendJson(res, 400, { error: 'invalid-game-id' });
+        return;
+      }
+      const record = store.load(gameId);
+      if (!record) {
+        sendJson(res, 404, { error: 'not-found' });
+        return;
+      }
+      const sinceRevision = parseSinceRevision(url.searchParams.get('sinceRevision'));
+      if (sinceRevision !== null && sinceRevision === record.revision) {
+        sendNoContent(res);
+        return;
+      }
+      const viewerId = url.searchParams.get('viewerId');
+      const viewer = viewerId && viewerId.length > 0
+        ? { role: 'player' as const, playerId: viewerId }
+        : { role: 'spectator' as const };
+      const snapshot = record.snapshot as InternalGameSnapshot;
+      if (Array.isArray(snapshot?.deck) && Array.isArray(snapshot?.players)) {
+        sendJson(res, 200, projectSnapshot({ ...snapshot, gameId: record.gameId, revision: record.revision }, viewer));
+        return;
+      }
+      sendJson(res, 422, { error: 'snapshot-not-projectable' });
       return;
     }
 

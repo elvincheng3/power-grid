@@ -11,6 +11,7 @@ const STATIC_FILES = new Map([
   ['/', { path: join(WEB_DIR, 'index.html'), type: 'text/html; charset=utf-8' }],
   ['/index.html', { path: join(WEB_DIR, 'index.html'), type: 'text/html; charset=utf-8' }],
   ['/styles.css', { path: join(WEB_DIR, 'styles.css'), type: 'text/css; charset=utf-8' }],
+  ['/mobile.css', { path: join(WEB_DIR, 'mobile.css'), type: 'text/css; charset=utf-8' }],
   ['/assets/synthetic-map.svg', { path: join(WEB_DIR, 'assets', 'synthetic-map.svg'), type: 'image/svg+xml' }],
   ['/dist/main.js', { path: join(DIST_WEB_DIR, 'main.js'), type: 'text/javascript; charset=utf-8' }],
 ]);
