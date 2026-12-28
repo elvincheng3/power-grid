@@ -6,7 +6,7 @@ declare const process: {
 };
 
 const port = Number(process.env['PORT'] ?? '3000');
-const host = process.env['HOST'] ?? '127.0.0.1';
+const host = process.env['HOST'] ?? '0.0.0.0';
 const storePath = process.env['STORE_PATH'] ?? 'data/games.json';
 
 if (!Number.isInteger(port) || port < 0 || port > 65535) {
