@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse, type Server } 
 import type { CommandReceipt, GameStore, StoredEvent } from '../contracts/store.js';
 
 const ENGINE_VERSION = '0.0.1';
+const MAX_JSON_BODY_BYTES = 1024 * 1024; // 1 MiB
 
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
   const payload = JSON.stringify(body);
@@ -19,8 +20,14 @@ function sendNoContent(res: ServerResponse): void {
 
 async function readJsonBody(req: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
+  let totalBytes = 0;
   for await (const chunk of req) {
-    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : (chunk as Buffer));
+    const buf = typeof chunk === 'string' ? Buffer.from(chunk) : (chunk as Buffer);
+    totalBytes += buf.byteLength;
+    if (totalBytes > MAX_JSON_BODY_BYTES) {
+      throw new Error('payload-too-large');
+    }
+    chunks.push(buf);
   }
   const raw = Buffer.concat(chunks).toString('utf8');
   if (raw.length === 0) {
@@ -40,15 +47,31 @@ function parseSinceRevision(raw: string | null): number | null {
   if (!/^\d+$/.test(raw)) {
     return null;
   }
-  return Number(raw);
+  const parsed = Number(raw);
+  return Number.isSafeInteger(parsed) ? parsed : null;
+}
+
+function safeDecodeSegment(segment: string): string | null {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
 }
 
 export function createGameServer(store: GameStore): Server {
   return createServer(async (req: IncomingMessage, res: ServerResponse) => {
-    const method = req.method ?? 'GET';
-    const rawUrl = req.url ?? '/';
-    const url = new URL(rawUrl, 'http://localhost');
-    const pathname = url.pathname;
+    try {
+      const method = req.method ?? 'GET';
+      const rawUrl = req.url ?? '/';
+      let url: URL;
+      try {
+        url = new URL(rawUrl, 'http://localhost');
+      } catch {
+        sendJson(res, 400, { error: 'invalid-url' });
+        return;
+      }
+      const pathname = url.pathname;
 
     if (method === 'GET' && pathname === '/health') {
       sendJson(res, 200, { ok: true, engineVersion: ENGINE_VERSION });
@@ -59,8 +82,9 @@ export function createGameServer(store: GameStore): Server {
       let body: unknown;
       try {
         body = await readJsonBody(req);
-      } catch {
-        sendJson(res, 400, { error: 'invalid-json' });
+      } catch (err) {
+        const isTooLarge = err instanceof Error && err.message === 'payload-too-large';
+        sendJson(res, isTooLarge ? 413 : 400, { error: isTooLarge ? 'payload-too-large' : 'invalid-json' });
         return;
       }
       if (!isRecord(body) || typeof body.gameId !== 'string' || body.gameId.length === 0 || !('initialSnapshot' in body)) {
@@ -82,12 +106,17 @@ export function createGameServer(store: GameStore): Server {
 
     const commandMatch = /^\/games\/([^/]+)\/commands$/.exec(pathname);
     if (method === 'POST' && commandMatch) {
-      const gameId = decodeURIComponent(commandMatch[1] ?? '');
+      const gameId = safeDecodeSegment(commandMatch[1] ?? '');
+      if (gameId === null || gameId.length === 0) {
+        sendJson(res, 400, { error: 'invalid-game-id' });
+        return;
+      }
       let body: unknown;
       try {
         body = await readJsonBody(req);
-      } catch {
-        sendJson(res, 400, { error: 'invalid-json' });
+      } catch (err) {
+        const isTooLarge = err instanceof Error && err.message === 'payload-too-large';
+        sendJson(res, isTooLarge ? 413 : 400, { error: isTooLarge ? 'payload-too-large' : 'invalid-json' });
         return;
       }
       if (
@@ -143,7 +172,11 @@ export function createGameServer(store: GameStore): Server {
 
     const gameMatch = /^\/games\/([^/]+)$/.exec(pathname);
     if (method === 'GET' && gameMatch) {
-      const gameId = decodeURIComponent(gameMatch[1] ?? '');
+      const gameId = safeDecodeSegment(gameMatch[1] ?? '');
+      if (gameId === null || gameId.length === 0) {
+        sendJson(res, 400, { error: 'invalid-game-id' });
+        return;
+      }
       const record = store.load(gameId);
       if (!record) {
         sendJson(res, 404, { error: 'not-found' });
@@ -163,5 +196,12 @@ export function createGameServer(store: GameStore): Server {
     }
 
     sendJson(res, 404, { error: 'not-found' });
+    } catch {
+      if (!res.headersSent) {
+        sendJson(res, 500, { error: 'internal-error' });
+      } else {
+        res.end();
+      }
+    }
   });
 }
