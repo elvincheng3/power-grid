@@ -1,0 +1,82 @@
+{
+  "contentVersion": "recharged-manual-audit-1",
+  "edition": "Power Grid: Recharged",
+  "status": "blocked-incomplete",
+  "source": {
+    "publisher": "Rio Grande Games",
+    "title": "Power Grid: Recharged Rules",
+    "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+    "accessed": "2026-12-27",
+    "sha256": "e90d321d233b3fbffac8a1900d6a5cb96ffccd29b1a215e2889c5eacb995e73f",
+    "printedPages": 12,
+    "verificationNote": "Source PDF downloaded from the publisher URL; PDF text extraction checked against printed-page content and examples. This is not an independent second transcription."
+  },
+  "configurationGate": {
+    "fullGameConfigurationsEnabled": [],
+    "reason": "The manual alone does not supply machine-readable board graphs, complete plant card definitions, complete refill/payment card tables, or all setup data. No exact full-game content pack has received independent transcription review."
+  },
+  "datasets": [
+    {
+      "id": "component-inventory",
+      "status": "partial-verified",
+      "covered": ["Printed component counts and plant card number set"],
+      "missing": ["Individual plant resource types, consumption and output as printed on every plant card", "Exact card identities and setup draw order"],
+      "sources": ["manual:p1:Contents"]
+    },
+    {
+      "id": "setup-parameters",
+      "status": "partial-verified",
+      "covered": ["Areas by player count", "Starting cash", "Starting resource market occupied slots", "Randomly removed plant-card counts"],
+      "missing": ["Germany and USA area adjacency and city membership", "All city identities and inter-city connection costs", "Verified per-player-count setup recipes and random draw outcomes"],
+      "sources": ["manual:p2:Preparation"]
+    },
+    {
+      "id": "power-plants",
+      "status": "blocked",
+      "covered": ["The printed plant-number set only"],
+      "missing": ["Complete card-by-card resource type(s), resource quantity, and city output"],
+      "sources": ["manual:p1:Contents", "manual:p3:The Power Plants"]
+    },
+    {
+      "id": "maps",
+      "status": "blocked",
+      "covered": [],
+      "missing": ["Germany graph", "USA graph", "Region membership and adjacency", "City-slot layout including metropolis constraints"],
+      "sources": ["manual:p2:Preparation", "manual:p5:Build Houses"]
+    },
+    {
+      "id": "resource-market",
+      "status": "partial-verified",
+      "covered": ["Initial occupied slot ranges", "USA coal reserve price"],
+      "missing": ["Exact refill-card cells for Germany and USA for each player count and step", "Complete resource slot price layouts for both maps", "Reserve supply quantities where applicable"],
+      "sources": ["manual:p2:Preparation", "manual:p5:Buy Resources", "manual:p6:Bureaucracy"]
+    },
+    {
+      "id": "payments",
+      "status": "blocked",
+      "covered": ["Zero powered cities pays 10 Elektro; one worked example pays 73 Elektro for six powered cities"],
+      "missing": ["Complete payment-summary table for each powered-city count"],
+      "sources": ["manual:p6:Earning cash"]
+    },
+    {
+      "id": "step-and-end-thresholds",
+      "status": "partial-verified",
+      "covered": ["Step 2 thresholds", "Game-end thresholds"],
+      "missing": [],
+      "sources": ["manual:p7:Step 2", "manual:p8:End of the Game"]
+    },
+    {
+      "id": "trust-two-player",
+      "status": "blocked",
+      "covered": ["Selected explicit setup and action facts in fixtures"],
+      "missing": ["Complete Trust configuration data and independently reviewed scripted-action branches"],
+      "sources": ["manual:p9:Against the Trust"]
+    }
+  ],
+  "audit": {
+    "independentTranscriptionReview": "not-performed",
+    "reviewer": null,
+    "reviewedDatasets": [],
+    "releaseClaim": "No exact full-game content configuration is established by this packet."
+  }
+}
