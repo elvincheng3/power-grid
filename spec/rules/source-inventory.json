@@ -1,0 +1,312 @@
+{
+  "source": {
+    "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+    "edition": "Power Grid: Recharged, English rules, © 2018 2F-Spiele / Rio Grande Games",
+    "accessed": "2026-12-27",
+    "pageConvention": "Printed page numbers, not PDF viewer indices"
+  },
+  "coverageStatus": "incomplete; inventory only, no atomic expectations authored for these entries",
+  "families": [
+    {
+      "id": "SETUP",
+      "status": "blocked",
+      "sources": [
+        {
+          "pages": "2",
+          "sections": [
+            "Preparation 1–11",
+            "player-count to area-count table",
+            "resource market starting spaces",
+            "power-plant stack setup/removals",
+            "Default Starting Cities option"
+          ]
+        },
+        {
+          "pages": "3",
+          "sections": [
+            "The Power Plants 1–4",
+            "card number, resource type, storage, hybrid, ecological, output"
+          ]
+        }
+      ],
+      "unresolved": [
+        "exact supported setup recipe and random draw outcome contract",
+        "validate all player-count/area combinations",
+        "complete plant definitions are component data, not fully enumerated in prose"
+      ],
+      "missingLinks": [
+        "atomic rule IDs",
+        "decision tables with expected ordered effects",
+        "independent case IDs and oracle references"
+      ]
+    },
+    {
+      "id": "AUCTION",
+      "status": "blocked",
+      "sources": [
+        {
+          "pages": "4–5",
+          "sections": [
+            "Phase 2: Auction Power Plants",
+            "discount token and minimum bid",
+            "bid/pass cursor",
+            "replacement draws and discount cancellation",
+            "first-round mandatory purchase and reorder",
+            "one plant per round",
+            "three-plant limit and scrap/resource disposition",
+            "auction opt-out",
+            "Trust auction interactions on p. 9"
+          ]
+        }
+      ],
+      "unresolved": [
+        "full draw/market outcomes depend on verified deck order and card data",
+        "ownership-choice timing and crash-resumable acquisition need source-to-state decisions"
+      ],
+      "missingLinks": [
+        "atomic rule IDs",
+        "decision tables with expected ordered effects",
+        "independent case IDs and oracle references"
+      ]
+    },
+    {
+      "id": "INVENTORY",
+      "status": "blocked",
+      "sources": [
+        {
+          "pages": "3,5–6",
+          "sections": [
+            "The Power Plants resource storage rules",
+            "Phase 3: Buy Resources",
+            "USA coal reserve",
+            "resource rearrangement at any time",
+            "production consumes complete plant batch",
+            "used resources return to supply",
+            "Trust resource selection on p. 9"
+          ]
+        },
+        {
+          "pages": "6",
+          "sections": [
+            "resource resupply summary card example",
+            "finite resource supply"
+          ]
+        }
+      ],
+      "unresolved": [
+        "exact refill values are on player-count summary cards and must be transcribed independently",
+        "resource movement from scrapped plants must be reconciled with destination capacity"
+      ],
+      "missingLinks": [
+        "atomic rule IDs",
+        "decision tables with expected ordered effects",
+        "independent case IDs and oracle references"
+      ]
+    },
+    {
+      "id": "CONSTRUCTION",
+      "status": "blocked",
+      "sources": [
+        {
+          "pages": "5–6",
+          "sections": [
+            "Phase 4: Build Houses",
+            "first city and delayed start",
+            "selected-zone graph paths and transit cities",
+            "occupancy/build costs",
+            "step restrictions",
+            "zero-cost links",
+            "metropolis one-house restriction",
+            "ordered multiple-city expansion",
+            "Trust blockers and automatic markers on p. 9"
+          ]
+        }
+      ],
+      "unresolved": [
+        "both map graphs, area boundaries, edge costs and metropolis definitions are component data requiring independent transcription"
+      ],
+      "missingLinks": [
+        "atomic rule IDs",
+        "decision tables with expected ordered effects",
+        "independent case IDs and oracle references"
+      ]
+    },
+    {
+      "id": "PRODUCTION",
+      "status": "blocked",
+      "sources": [
+        {
+          "pages": "3,6",
+          "sections": [
+            "Power-plant resource/output rules",
+            "Phase 5: Earning cash",
+            "payment summary table/card",
+            "intentional underproduction and wasted surplus",
+            "minimum 10 Elektro income"
+          ]
+        }
+      ],
+      "unresolved": [
+        "payment summary card values and complete plant catalogue require verified component data"
+      ],
+      "missingLinks": [
+        "atomic rule IDs",
+        "decision tables with expected ordered effects",
+        "independent case IDs and oracle references"
+      ]
+    },
+    {
+      "id": "MARKET",
+      "status": "blocked",
+      "sources": [
+        {
+          "pages": "2,4,7–8",
+          "sections": [
+            "initial power-plant market and stack",
+            "discount replacement exceptions",
+            "Step 2 and Step 3 market changes",
+            "Step 3 card draw contexts",
+            "market exhaustion"
+          ]
+        }
+      ],
+      "unresolved": [
+        "deck composition/setup and all draw-context transitions need atomic register entries"
+      ],
+      "missingLinks": [
+        "atomic rule IDs",
+        "decision tables with expected ordered effects",
+        "independent case IDs and oracle references"
+      ]
+    },
+    {
+      "id": "STEP_TRANSITIONS",
+      "status": "blocked",
+      "sources": [
+        {
+          "pages": "7–8",
+          "sections": [
+            "Step 2 trigger threshold and bureaucracy effective time",
+            "Step 2 one-time market removal",
+            "Step 3 next-phase timing in auction vs bureaucracy draw contexts",
+            "Step 3 market and city-capacity changes",
+            "rare Step 3-before-Step 2 ordering",
+            "end-game threshold and terminal phase"
+          ]
+        }
+      ],
+      "unresolved": [
+        "source specifies distinct ordered effects by trigger context; exact coincident trigger/event order must be captured per paragraph"
+      ],
+      "missingLinks": [
+        "atomic rule IDs",
+        "decision tables with expected ordered effects",
+        "independent case IDs and oracle references"
+      ]
+    },
+    {
+      "id": "FINAL_RESOLUTION",
+      "status": "blocked",
+      "sources": [
+        {
+          "pages": "8",
+          "sections": [
+            "End of the Game and Winning the Game",
+            "threshold by player count",
+            "end after Phase 4",
+            "terminal power capacity and resource feasibility",
+            "cash tie-break"
+          ]
+        }
+      ],
+      "unresolved": [
+        "case where multiple players tie on powered cities and remaining money is tied has no further winner tie-break stated"
+      ],
+      "missingLinks": [
+        "atomic rule IDs",
+        "decision tables with expected ordered effects",
+        "independent case IDs and oracle references"
+      ]
+    },
+    {
+      "id": "TRUST",
+      "status": "blocked",
+      "sources": [
+        {
+          "pages": "1,9–10",
+          "sections": [
+            "Against the Trust introduction and preparation",
+            "fixed second order position",
+            "six adjacent setup cities and placement sequence",
+            "plant acquisition/replacement",
+            "free resource taking and hybrid alternation",
+            "blocking construction",
+            "automatic marker placement",
+            "resource return",
+            "non-winning status and 18-city end condition"
+          ]
+        }
+      ],
+      "unresolved": [
+        "component exhaustion and blocked-city outcomes require explicit boundaries",
+        "Trust plant acquisition condition and timing must be tested against discounted/transitioned markets"
+      ],
+      "missingLinks": [
+        "atomic rule IDs",
+        "decision tables with expected ordered effects",
+        "independent case IDs and oracle references"
+      ]
+    },
+    {
+      "id": "STARTING_CITY_OPTION",
+      "status": "blocked",
+      "sources": [
+        {
+          "pages": "2,5,9",
+          "sections": [
+            "experienced-player Default Starting Cities setup",
+            "human starting-city marker choice and release",
+            "Trust default starting-city markers"
+          ]
+        }
+      ],
+      "unresolved": [
+        "interaction of marked starts, city occupancy, delayed start, and Trust setup requires dedicated cases"
+      ],
+      "missingLinks": [
+        "atomic rule IDs",
+        "decision tables with expected ordered effects",
+        "independent case IDs and oracle references"
+      ]
+    },
+    {
+      "id": "COMPONENT_DATA",
+      "status": "blocked",
+      "sources": [
+        {
+          "pages": "1–3,6–7",
+          "sections": [
+            "component counts and plant number list",
+            "resource refill summary cards by player count and map",
+            "payment summary cards",
+            "plant resource and output icons",
+            "printed board graphs and market spaces"
+          ]
+        }
+      ],
+      "unresolved": [
+        "the PDF prose is insufficient as machine-readable complete data; board/card transcription and independent review are required"
+      ],
+      "missingLinks": [
+        "atomic rule IDs",
+        "decision tables with expected ordered effects",
+        "independent case IDs and oracle references"
+      ]
+    }
+  ],
+  "not_claimed": [
+    "The inventory is not a complete paragraph-by-paragraph atomic register.",
+    "Rules outside ordering.json have no specified expected results or independent test cases yet.",
+    "No gameplay implementation or behavioral test evidence is included in this packet."
+  ]
+}

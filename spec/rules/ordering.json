@@ -1,0 +1,338 @@
+{
+  "rules": [
+    {
+      "id": "ORD-001",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 2,
+        "section": "Preparation, step 4"
+      },
+      "requirement": "At game preparation, determine the initial player order randomly and place one house from each player on the player-order track in that order.",
+      "boundaries": [
+        "every supported player count",
+        "each permutation is a possible random outcome",
+        "exactly one order marker per human player"
+      ],
+      "exceptions": [],
+      "implementation": null,
+      "status": "specified",
+      "kind": "tabletop rule",
+      "appliesWhen": [
+        "all configurations",
+        "initial setup"
+      ],
+      "preconditions": [
+        "state is a valid Recharged game state for the cited configuration"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "setup outcome [B,A,C] for three players",
+          "expected": "top-row order is B,A,C; each appears once"
+        },
+        {
+          "conditions": "setup outcome containing a duplicate seat or missing seat",
+          "expected": "invalid setup outcome is rejected without producing a partial order"
+        }
+      ],
+      "interactions": [],
+      "caseIds": [
+        "ORD-001-C1",
+        "ORD-001-C2"
+      ],
+      "oracle": "manual-derived expected cases in this register; independent review is pending"
+    },
+    {
+      "id": "ORD-002",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 4,
+        "section": "Playing the game / Phase 1: Determine Player Order"
+      },
+      "requirement": "At the start of each ordinary round, order players by descending number of connected cities. For equal city counts, order the tied players by descending number of their largest power plant. Continue the same comparison to place every remaining player. Exceptions: The opening order is random, as specified in ORD-001.",
+      "boundaries": [
+        "0 versus positive city counts",
+        "all equal city counts",
+        "partial tie groups",
+        "equal largest plant numbers",
+        "each supported player count"
+      ],
+      "implementation": null,
+      "status": "blocked",
+      "kind": "tabletop rule",
+      "appliesWhen": [
+        "all configurations",
+        "Phase 1 after the opening round"
+      ],
+      "preconditions": [
+        "state is a valid Recharged game state for the cited configuration"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "A:6 cities; B:5 cities, largest plant 17; C:5 cities, largest plant 15; D:4 cities",
+          "expected": "A,B,C,D"
+        },
+        {
+          "conditions": "A:2 cities, largest plant 15; B:2 cities, largest plant 17; C:1 city, largest plant 50",
+          "expected": "B,A,C; C's larger plant does not outrank a player with more cities"
+        },
+        {
+          "conditions": "A and B have equal city counts and equal largest plant numbers",
+          "expected": "the manual gives no further tie-break; preserve or resolve by a separately specified deterministic policy only after ambiguity review"
+        }
+      ],
+      "interactions": [],
+      "caseIds": [
+        "ORD-002-C1",
+        "ORD-002-C2",
+        "ORD-002-C3"
+      ],
+      "oracle": "manual-derived expected cases in this register; independent review is pending"
+    },
+    {
+      "id": "ORD-003",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 4,
+        "section": "Phase 2: Auction Power Plants; first-round exception"
+      },
+      "requirement": "After the first-round auction phase only, determine player order again using the Phase 1 city-count and largest-plant rule before the resource and building phases. Exceptions: This one-time reorder is stated to apply only after the first-round auction phase.",
+      "boundaries": [
+        "first round versus every later round",
+        "different acquired plant values",
+        "equal city counts"
+      ],
+      "implementation": null,
+      "status": "specified",
+      "kind": "tabletop rule",
+      "appliesWhen": [
+        "all configurations",
+        "end of first-round Phase 2"
+      ],
+      "preconditions": [
+        "state is a valid Recharged game state for the cited configuration"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "first-round auction ends; A and B have equal city counts; A's largest plant is 17 and B's is 15",
+          "expected": "A precedes B for subsequent phases"
+        },
+        {
+          "conditions": "second-round auction ends with a changed plant ranking",
+          "expected": "no extra mid-round reorder is triggered; the next ordinary Phase 1 determines order"
+        }
+      ],
+      "interactions": [],
+      "caseIds": [
+        "ORD-003-C1",
+        "ORD-003-C2"
+      ],
+      "oracle": "manual-derived expected cases in this register; independent review is pending"
+    },
+    {
+      "id": "ORD-004",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 4,
+        "section": "Phase 2: Auction Power Plants; movement on player-order track"
+      },
+      "requirement": "Keep the current round order distinct from phase participation markers: a player who buys a plant or opts out is moved to the corresponding numbered space in the bottom row, and the next eligible participant is found by following the established order and skipping resolved players. Exceptions: Trust is not an auction participant in the two-player variant; see the source inventory for its separate rules.",
+      "boundaries": [
+        "first, middle, and last order positions",
+        "purchased versus opted-out players",
+        "eligible versus already resolved players"
+      ],
+      "implementation": null,
+      "status": "specified",
+      "kind": "tabletop rule",
+      "appliesWhen": [
+        "all configurations",
+        "Phase 2"
+      ],
+      "preconditions": [
+        "state is a valid Recharged game state for the cited configuration"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "order A,B,C; A resolves; B and C remain eligible",
+          "expected": "B is the next player in the retained order"
+        },
+        {
+          "conditions": "order A,B,C; A resolves; B has already bought; C remains eligible",
+          "expected": "skip B and offer the next auction turn to C"
+        }
+      ],
+      "interactions": [],
+      "caseIds": [
+        "ORD-004-C1",
+        "ORD-004-C2"
+      ],
+      "oracle": "manual-derived expected cases in this register; independent review is pending"
+    },
+    {
+      "id": "ORD-005",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 5,
+        "section": "Phase 3: Buy Resources; phase order"
+      },
+      "requirement": "Resource purchases proceed in reverse player order, beginning with the last player and ending with the first player.",
+      "boundaries": [
+        "all supported player counts",
+        "first and last cursor positions"
+      ],
+      "exceptions": [],
+      "implementation": null,
+      "status": "specified",
+      "kind": "tabletop rule",
+      "appliesWhen": [
+        "all configurations",
+        "Phase 3"
+      ],
+      "preconditions": [
+        "state is a valid Recharged game state for the cited configuration"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "round order A,B,C,D",
+          "expected": "resource phase cursor D,C,B,A"
+        }
+      ],
+      "interactions": [],
+      "caseIds": [
+        "ORD-005-C1"
+      ],
+      "oracle": "manual-derived expected cases in this register; independent review is pending"
+    },
+    {
+      "id": "ORD-006",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 5,
+        "section": "Phase 4: Build Houses; phase order"
+      },
+      "requirement": "Building proceeds in reverse player order, beginning with the last player and ending with the first player. Exceptions: If a player reaches the game-end threshold, the game ends immediately after Phase 4; see source inventory entry FIN-001.",
+      "boundaries": [
+        "all supported player counts",
+        "first and last cursor positions",
+        "game end reached during this phase"
+      ],
+      "implementation": null,
+      "status": "specified",
+      "kind": "tabletop rule",
+      "appliesWhen": [
+        "all configurations",
+        "Phase 4"
+      ],
+      "preconditions": [
+        "state is a valid Recharged game state for the cited configuration"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "round order A,B,C,D",
+          "expected": "building phase cursor D,C,B,A"
+        }
+      ],
+      "interactions": [],
+      "caseIds": [
+        "ORD-006-C1"
+      ],
+      "oracle": "manual-derived expected cases in this register; independent review is pending"
+    },
+    {
+      "id": "ORD-007",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 6,
+        "section": "Phase 5: Bureaucracy / Earning cash"
+      },
+      "requirement": "The cash-earning portion of bureaucracy proceeds in player order, beginning with the first player. Exceptions: When the game has ended after Phase 4, Phase 5 is terminal scoring and players do not earn money; see FIN-002.",
+      "boundaries": [
+        "all supported player counts",
+        "first and last cursor positions"
+      ],
+      "implementation": null,
+      "status": "specified",
+      "kind": "tabletop rule",
+      "appliesWhen": [
+        "all configurations",
+        "ordinary Phase 5 income"
+      ],
+      "preconditions": [
+        "state is a valid Recharged game state for the cited configuration"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "round order A,B,C,D and ordinary income phase",
+          "expected": "income cursor A,B,C,D"
+        }
+      ],
+      "interactions": [],
+      "caseIds": [
+        "ORD-007-C1"
+      ],
+      "oracle": "manual-derived expected cases in this register; independent review is pending"
+    },
+    {
+      "id": "ORD-008",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 4,
+        "section": "Phase 2: Auction Power Plants; auction bids"
+      },
+      "requirement": "Within a live auction, after the auctioning player bids, offer higher bids or a pass to the other players in clockwise order; a player who passes cannot reenter that auction. Exceptions: Bidding turn order follows seating/clockwise order, not round order. The manual does not define an alternate seat-direction setting.",
+      "boundaries": [
+        "two or more bidders",
+        "pass by each seat position",
+        "one remaining bidder"
+      ],
+      "implementation": null,
+      "status": "specified",
+      "kind": "tabletop rule",
+      "appliesWhen": [
+        "all configurations with human auctions",
+        "each auction"
+      ],
+      "preconditions": [
+        "state is a valid Recharged game state for the cited configuration"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "seating A,B,C; A nominates; all are active",
+          "expected": "after A's opening bid, offer B then C clockwise"
+        },
+        {
+          "conditions": "B passes during the auction and A later raises",
+          "expected": "B remains out; continue clockwise among active bidders"
+        }
+      ],
+      "interactions": [],
+      "caseIds": [
+        "ORD-008-C1",
+        "ORD-008-C2"
+      ],
+      "oracle": "manual-derived expected cases in this register; independent review is pending"
+    }
+  ],
+  "ambiguities": [
+    {
+      "id": "ORD-A1",
+      "ruleIds": [
+        "ORD-002"
+      ],
+      "question": "How should players be ordered when both connected-city count and largest plant number tie?",
+      "evidence": "The Phase 1 prose specifies only the largest plant as the tie-break and gives no subsequent tie-break (printed p. 4).",
+      "status": "unresolved",
+      "requiredDisposition": "Independent rules review must determine whether the source leaves the tie unresolved or a neutral deterministic engine policy is acceptable."
+    },
+    {
+      "id": "ORD-A2",
+      "ruleIds": [
+        "ORD-001"
+      ],
+      "question": "What exact randomization algorithm and reproducibility contract should produce the opening permutation?",
+      "evidence": "Preparation says to randomly determine player order (printed p. 2), but does not prescribe an algorithm or seed model.",
+      "status": "engine contract needed",
+      "requiredDisposition": "Define setup input as a recorded random outcome; do not infer a particular shuffle algorithm from the manual."
+    }
+  ]
+}
