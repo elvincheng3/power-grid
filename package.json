@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "tsc",
+    "start": "node dist/server/main.js",
     "test": "npm run build && node scripts/test_all.mjs",
     "check": "npm test && node scripts/check_rules.mjs && python3 scripts/check_docs.py"
   },
