@@ -1,0 +1,63 @@
+{
+  "rules": [
+    {
+      "id": "TRUST-001",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 9,
+        "section": "Against the Trust"
+      },
+      "kind": "tabletop rule",
+      "requirement": "In a 2-player Recharged game against the Trust, player order is fixed with the human player first and the Trust second; the Trust triggers game end when it reaches 18 or more connected cities (manual p. 10); and the Trust is never eligible to win.",
+      "appliesWhen": [
+        "playing the 2-player Recharged variant against the Trust"
+      ],
+      "preconditions": [
+        "valid humanPlayerId string",
+        "TrustState with connectedCities, plants, and cash"
+      ],
+      "boundaries": [
+        "order is always [humanPlayerId, 'trust'] with Trust fixed in second position",
+        "17 connected cities does not trigger game end",
+        "18 connected cities triggers game end",
+        "19 connected cities triggers game end",
+        "isTrustEligibleToWin always returns false"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "orderWithTrust(humanPlayerId)",
+          "expected": "[humanPlayerId, 'trust']"
+        },
+        {
+          "conditions": "hasTrustTriggeredEnd with connectedCities === 17",
+          "expected": "false"
+        },
+        {
+          "conditions": "hasTrustTriggeredEnd with connectedCities === 18",
+          "expected": "true"
+        },
+        {
+          "conditions": "hasTrustTriggeredEnd with connectedCities === 19",
+          "expected": "true"
+        },
+        {
+          "conditions": "isTrustEligibleToWin()",
+          "expected": "false"
+        }
+      ],
+      "exceptions": [],
+      "interactions": [],
+      "caseIds": [
+        "TRUST-001-C1",
+        "TRUST-001-C2",
+        "TRUST-001-C3",
+        "TRUST-001-C4",
+        "TRUST-001-C5"
+      ],
+      "oracle": "Power Grid: Recharged manual pp. 9-10; pure unit tests over orderWithTrust, hasTrustTriggeredEnd, and isTrustEligibleToWin",
+      "implementation": "orderWithTrust",
+      "status": "green"
+    }
+  ],
+  "ambiguities": []
+}
