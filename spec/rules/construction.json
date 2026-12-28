@@ -1,0 +1,90 @@
+{
+  "rules": [
+    {
+      "id": "BUILD-001",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 5,
+        "section": "Phase 4: Build Houses; Important rules to follow"
+      },
+      "requirement": "In Phase 4, a player builds houses in an ordered batch of destination cities inside the selected playing zone. The first city ever built has connection cost 0; each subsequent city pays the cheapest connection cost from any city already in the player's network (including cities built earlier in the same batch), transiting only through cities and connections inside selected regions. Previously paid routes are paid again for each new city. Each city has three contiguous occupancy slots costing 10, 15, and 20 Elektro; Step 1 permits at most 1 house (entry 10), Step 2 permits at most 2 houses (entries 10 then 15), and Step 3 permits at most 3 houses (entries 10, 15, then 20). A player cannot build in a city that is full for the current step, where they already own a house, or twice in the same batch. The entire batch is atomic: if any destination is invalid, full, unreachable, already owned, duplicated, or causes total cost to exceed available cash, buildCities returns null without mutating any inputs.",
+      "boundaries": [
+        "empty destinations batch returns unchanged copy of state and empty builds",
+        "first city ever has connectionCost 0 and pays entryCost 10/15/20 per existing occupancy",
+        "step 1 occupancy limit 1 (cost 10)",
+        "step 2 occupancy limit 2 (costs 10 then 15)",
+        "step 3 occupancy limit 3 (costs 10 then 15 then 20)",
+        "city already full for current step rejects the build",
+        "city where player already has a house rejects the build",
+        "ordered batch uses earlier built destination as origin for later destinations",
+        "previously paid route is charged again for a subsequent city",
+        "selected-region boundary blocks building in or transiting through unselected regions",
+        "unreachable destination returns null with no partial mutation",
+        "atomic cash rejection when cash covers earlier cities but not a later city",
+        "duplicate destination IDs in the batch return null",
+        "malformed inputs (invalid step, negative or non-safe cash, empty or unknown IDs, occupancy length > 3, duplicate player IDs in occupancy) return null",
+        "input immutability for board, regions, state, ownedCities, occupancy, and destinations"
+      ],
+      "exceptions": [],
+      "implementation": "buildCities",
+      "status": "green",
+      "kind": "tabletop rule",
+      "appliesWhen": [
+        "a player executes a Phase 4 build transaction for zero or more destination cities",
+        "the game is in Step 1, Step 2, or Step 3 within a selected playing zone"
+      ],
+      "preconditions": [
+        "board defines valid cities and undirected edges with nonnegative safe-integer costs",
+        "regions is a list of valid selected region IDs",
+        "playerId is a non-empty string",
+        "state.cash is a nonnegative safe integer and state.ownedCities contains unique known city IDs",
+        "state.occupancy maps known city IDs to arrays of 0..3 unique non-empty player IDs",
+        "step is 1, 2, or 3"
+      ],
+      "decisionTable": [
+        { "conditions": "inputs are malformed (step not 1/2/3, negative/non-safe cash, empty/unknown IDs, occupancy length > 3, duplicate player IDs in occupancy, or duplicate destinations)", "expected": "null" },
+        { "conditions": "inputs are valid and destinations is empty", "expected": "shallow/deep-detached copy of state with builds: []" },
+        { "conditions": "ownedCities is empty and first destination is enabled and has occupancy < step", "expected": "connectionCost 0, entryCost [10,15,20][occupancy.length], path [destination]" },
+        { "conditions": "destination is outside selected regions or unreachable from current owned network", "expected": "null" },
+        { "conditions": "destination already has playerId or occupancy.length >= step", "expected": "null" },
+        { "conditions": "destination is valid and reachable; connectionCost + entryCost <= remaining cash", "expected": "append playerId to city occupancy, append city to ownedCities, deduct connectionCost + entryCost, record build entry" },
+        { "conditions": "any destination in batch exceeds remaining cash", "expected": "null with no partial state mutation" },
+        { "conditions": "later destination in batch is closer to an earlier built destination in the same batch", "expected": "later destination pays cheapest connection from updated ownedCities (including earlier built destination)" }
+      ],
+      "interactions": [
+        "NET-QUOTE-001"
+      ],
+      "caseIds": [
+        "BUILD-001-EMPTY",
+        "BUILD-001-FIRST-CITY",
+        "BUILD-001-STEPS-AND-ENTRY",
+        "BUILD-001-FULL-AND-DUPLICATE-OWNER",
+        "BUILD-001-ORDERED-BATCH",
+        "BUILD-001-REUSED-ROUTE",
+        "BUILD-001-REGION-BOUNDARY",
+        "BUILD-001-UNREACHABLE",
+        "BUILD-001-ATOMIC-CASH",
+        "BUILD-001-DUPLICATE-DEST",
+        "BUILD-001-MALFORMED",
+        "BUILD-001-IMMUTABILITY",
+        "BUILD-001-FINITE-ORACLE-3NODE"
+      ],
+      "oracle": "Independent Floyd-Warshall all-pairs shortest paths over enabled cities and edges inside tests/pending/construction/build.test.mjs (no production helper imported). Entry cost is [10, 15, 20][existingOccupancyLength]. Manually calculated fixtures cover all partitions; bounded finite oracle exhausts all 6 ordered 2-destination pairs x 2 initial ownership choices x 3 steps x 16 destination occupancy pairs = 576 cases on a 3-city weighted triangle.",
+      "finiteDomain": {
+        "cities": 3,
+        "regions": ["north", "central", "south"],
+        "edges": [
+          { "from": "A", "to": "B", "cost": 5 },
+          { "from": "B", "to": "C", "cost": 4 },
+          { "from": "A", "to": "C", "cost": 20 }
+        ],
+        "orderedDestinationPairs": 6,
+        "initialThirdCityOwnershipStates": 2,
+        "steps": [1, 2, 3],
+        "occupancyCountPairsOnDestinations": 16,
+        "expectedCases": 576
+      }
+    }
+  ],
+  "ambiguities": []
+}

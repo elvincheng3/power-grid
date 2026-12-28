@@ -1,0 +1,98 @@
+{
+  "rules": [
+    {
+      "id": "PROD-001",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 6,
+        "section": "Phase 5: Bureaucracy / Power Plants"
+      },
+      "requirement": "A production plan may activate any chosen subset of owned plants. Each selected fuel-burning plant consumes exactly one complete batch equal to its consumption, using only compatible stored fuel; an ecological plant has consumption zero and consumes no fuel. The batch allocation is supplied by the plan, so coal/oil hybrids may choose any compatible combination totaling consumption. By default, powered cities equal the lesser of selected output and connected cities. The player may explicitly request a lower number, including zero, provided it does not exceed connected cities or selected output. Plants absent from the plan do not consume fuel. The plan need not maximize powered cities.",
+      "boundaries": [
+        "empty plan",
+        "zero connected cities versus positive network",
+        "selected fuel plant with exactly enough fuel versus one short",
+        "selected hybrid using all coal, all oil, or a mix",
+        "selected eco plant consumes no fuel",
+        "multiple selected plants exceed connected-city cap",
+        "unselected plants preserve all stock",
+        "intentional lower-output plan despite a higher-output alternative",
+        "invalid allocation storage or batch composition",
+        "duplicate or unknown plan plant IDs",
+        "negative, fractional, or unsafe numeric inputs"
+      ],
+      "exceptions": [],
+      "implementation": "evaluateProduction",
+      "status": "green",
+      "kind": "tabletop rule",
+      "appliesWhen": [
+        "Phase 5 plant production",
+        "all plant types including ecological and coal/oil hybrid"
+      ],
+      "preconditions": [
+        "plant records describe owned plants with unique IDs",
+        "fuel stocks are complete records for coal, oil, garbage, and uranium",
+        "connected city count and plant values are nonnegative safe integers"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "connectedCities 3; selected coal plant consumption 2, output 4, stock coal 3; plan allocates coal 2",
+          "expected": "poweredCities 3; remaining coal 1"
+        },
+        {
+          "conditions": "connectedCities 3; selected hybrid consumption 2, output 2, stock coal 1 and oil 2; plan allocates coal 1 and oil 1",
+          "expected": "poweredCities 2; remaining coal 0 and oil 1"
+        },
+        {
+          "conditions": "connectedCities 2; selected eco plant consumption 0, output 4; empty fuel allocation",
+          "expected": "poweredCities 2; no fuel consumed"
+        },
+        {
+          "conditions": "two selected plants output 2 and 3; connectedCities 4",
+          "expected": "poweredCities 4"
+        },
+        {
+          "conditions": "one unselected fuel plant has coal 2 and another selected plant has valid fuel",
+          "expected": "unselected plant retains coal 2"
+        },
+        {
+          "conditions": "valid plan selects only output-1 plant though another available output-3 plant could be activated",
+          "expected": "poweredCities 1; valid nonmaximal plan is accepted"
+        },
+        {
+          "conditions": "selected eco plant output 4; connectedCities 4; requestedCities 1",
+          "expected": "poweredCities 1"
+        },
+        {
+          "conditions": "requestedCities exceeds connectedCities or selected output",
+          "expected": "null"
+        },
+        {
+          "conditions": "selected fuel plant plan allocates fewer than consumption or an unsupported resource",
+          "expected": "null; no partial result"
+        },
+        {
+          "conditions": "unselected coal plant has consumption 1 and stock coal 3, exceeding its capacity 2",
+          "expected": "null; invalid stock rejects the call even though the plant is not activated"
+        },
+        {
+          "conditions": "duplicate/unknown plant ID, invalid storage, negative/fractional/unsafe number, or malformed input",
+          "expected": "null"
+        }
+      ],
+      "interactions": ["INV-CAP-001"],
+      "caseIds": [
+        "PROD-001-C1",
+        "PROD-001-C2",
+        "PROD-001-C3",
+        "PROD-001-C4",
+        "PROD-001-C5",
+        "PROD-001-C6",
+        "PROD-001-C7",
+        "PROD-001-C8"
+      ],
+      "oracle": "Manual p. 6 production and complete-batch rule; hand-calculated examples and independent bounded enumeration from exact-batch arithmetic. The API returns null for invalid input as a contract policy, not a tabletop ruling."
+    }
+  ],
+  "ambiguities": []
+}

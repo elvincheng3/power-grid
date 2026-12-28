@@ -1,0 +1,72 @@
+{
+  "rules": [
+    {
+      "id": "MARKET-001",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 3,
+        "section": "The Power Plant Market, Auction, Bureaucracy, Step 2, and Step 3"
+      },
+      "kind": "tabletop rule",
+      "requirement": "Maintain the power plant market sorted ascending: 4 current and 4 future plants in Steps 1–2, and up to 6 current plants with an empty future market in Step 3. The discount token lowers a plant's minimum bid to 1; drawing a replacement strictly lower than the discounted plant removes the replacement and cancels the discount. Unsold discounted plants are removed after auctions. Step 2 removes the lowest plant once before refilling. Deck exhaustion yields a legal smaller market without looping.",
+      "appliesWhen": [
+        "normalizing the power plant market in Steps 1, 2, or 3",
+        "computing minimum bid with or without the discount token",
+        "drawing and refilling the market during auctions, end-of-auctions, bureaucracy, or step transitions"
+      ],
+      "preconditions": [
+        "market plants have numeric identifiers",
+        "step is 1, 2, or 3"
+      ],
+      "boundaries": [
+        "Step 1/2 split at 4 current and remaining future",
+        "Step 3 collapse into single current market with empty future",
+        "minimum bid with discount token equals 1",
+        "replacement lower than discounted plant removes replacement and cancels discount",
+        "Step 2 transition removes lowest plant once before refilling",
+        "empty deck yields legal smaller market without looping"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "Step 1 or 2 with 8 plants unsorted",
+          "expected": "4 lowest in current ascending, 4 highest in future ascending"
+        },
+        {
+          "conditions": "Step 3 transition with plants in current and future",
+          "expected": "all plants sorted ascending in current, future empty, step set to 3"
+        },
+        {
+          "conditions": "minimumBid for discounted plant vs non-discounted plant",
+          "expected": "1 when discounted, plantNumber otherwise"
+        },
+        {
+          "conditions": "drawAndRefill draws replacement lower than discountPlantNumber",
+          "expected": "replacement moved to removed, discountPlantNumber cleared"
+        },
+        {
+          "conditions": "drawAndRefill in step2-transition",
+          "expected": "lowest plant removed once to removed before refilling from deck"
+        },
+        {
+          "conditions": "drawAndRefill with empty deck",
+          "expected": "no error or loop; smaller legal market returned"
+        }
+      ],
+      "exceptions": [],
+      "interactions": [],
+      "caseIds": [
+        "MARKET-001-C1",
+        "MARKET-001-C2",
+        "MARKET-001-C3",
+        "MARKET-001-C4",
+        "MARKET-001-C5",
+        "MARKET-001-C6",
+        "MARKET-001-C7"
+      ],
+      "oracle": "Power Grid: Recharged manual pp. 3–4, 7–8; pure unit tests over normalizeMarket, minimumBid, and drawAndRefill",
+      "implementation": "drawAndRefill",
+      "status": "green"
+    }
+  ],
+  "ambiguities": []
+}

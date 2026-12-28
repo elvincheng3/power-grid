@@ -1,0 +1,142 @@
+{
+  "rules": [
+    {
+      "id": "FINAL-001",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 8,
+        "section": "End of the Game and Winning the Game"
+      },
+      "requirement": "Rank finalists in descending order by the number of cities they can power with their owned power plants, stored fuel, and connected cities. If two or more finalists tie on powered cities, rank those tied finalists in descending order by remaining cash (Elektro). Unpowered connected-city count does not break ties on powered cities or remaining cash. Group finalists who tie on both powered cities and remaining cash into the same ranking tier without inventing a third tie-breaker.",
+      "boundaries": [
+        "zero powered cities for one or more finalists",
+        "zero remaining cash for one or more finalists",
+        "distinct powered-city counts across all finalists",
+        "tie on powered cities broken by remaining cash",
+        "lower powered cities with strictly more cash does not outrank higher powered cities",
+        "larger unpowered network does not break a tie on powered cities or cash",
+        "partial tie group beside strictly higher and lower tiers",
+        "all finalists tied on powered cities and cash (single shared tier)",
+        "two through six finalists",
+        "duplicate player IDs",
+        "empty finalists list",
+        "negative, fractional, or unsafe integer poweredCities or cash",
+        "malformed input records",
+        "input array ordering independence (output order matches rank tiers)"
+      ],
+      "exceptions": [
+        "Against the Trust (p. 9) excludes the Trust from winning; Trust exclusion is tracked under the TRUST family and is out of scope for this pure ranking rule.",
+        "When multiple players tie on both powered cities and remaining cash, no third tie-breaker exists in the manual (see FINAL-002 and FINAL-A1)."
+      ],
+      "implementation": "rankFinalists",
+      "status": "green",
+      "kind": "tabletop rule",
+      "appliesWhen": [
+        "standard end-of-game winner determination after the terminal Phase 4 build triggers game end",
+        "all supported human player counts (2–6)"
+      ],
+      "preconditions": [
+        "each finalist record has a unique non-empty player ID",
+        "each finalist's poweredCities is a nonnegative safe integer representing cities powered using owned plants, compatible stored fuel, and connected cities",
+        "each finalist's cash is a nonnegative safe integer representing remaining Elektro",
+        "finalist list is non-empty"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "A: poweredCities 17, cash 5; B: poweredCities 16, cash 100",
+          "expected": "tiers [[A], [B]]; cash does not overcome fewer powered cities"
+        },
+        {
+          "conditions": "A: poweredCities 16, cash 20; B: poweredCities 16, cash 50; C: poweredCities 15, cash 99",
+          "expected": "tiers [[B], [A], [C]]; cash breaks the tie on powered cities"
+        },
+        {
+          "conditions": "A: poweredCities 0, cash 10; B: poweredCities 0, cash 0",
+          "expected": "tiers [[A], [B]]; zero values are valid nonnegative integers"
+        },
+        {
+          "conditions": "A: poweredCities 15, cash 40 (even if connected cities is 18); B: poweredCities 15, cash 45 (connected cities 15)",
+          "expected": "tiers [[B], [A]]; unpowered network size does not break ties"
+        },
+        {
+          "conditions": "A: poweredCities 17, cash 30; B: poweredCities 17, cash 30; C: poweredCities 14, cash 80",
+          "expected": "tiers [[A, B], [C]]; exact tie on powered cities and cash remains grouped in one tier (no invented third tie-breaker)"
+        },
+        {
+          "conditions": "A, B, and C all have poweredCities 12 and cash 15",
+          "expected": "tiers [[A, B, C]]; single shared tier"
+        },
+        {
+          "conditions": "empty finalists list, duplicate player ID, empty player ID, or negative/fractional/unsafe poweredCities or cash",
+          "expected": "reject invalid input (contract policy to be approved before test authoring; e.g. RangeError or null)"
+        }
+      ],
+      "interactions": [
+        "PROD-001"
+      ],
+      "caseIds": [
+        "FINAL-001-C1",
+        "FINAL-001-C2",
+        "FINAL-001-C3",
+        "FINAL-001-C4",
+        "FINAL-001-C5",
+        "FINAL-001-C6",
+        "FINAL-001-C7",
+        "FINAL-001-C8"
+      ],
+      "oracle": "Manual p. 8 'End of the Game and Winning the Game': most powered cities wins, then most remaining money; no further tie-breaker is defined. Expected tiers are derived directly from lexicographic descending comparison on (poweredCities, cash) without any third key."
+    },
+    {
+      "id": "FINAL-002",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 8,
+        "section": "End of the Game and Winning the Game"
+      },
+      "requirement": "Unresolved tabletop rule branch: when two or more players tie on both powered cities and remaining cash, the manual states no further tie-breaker. The engine must not invent a hidden third tie-breaker; whether such ties result in a shared victory or require an external policy awaits independent rules review.",
+      "boundaries": [
+        "two-way tie for first place on both powered cities and cash",
+        "multi-way tie for first place on both powered cities and cash",
+        "exact tie for non-first place on both powered cities and cash"
+      ],
+      "exceptions": [],
+      "implementation": "resolveWinner",
+      "status": "green",
+      "kind": "online policy",
+      "appliesWhen": [
+        "two or more finalists have identical poweredCities and identical cash at end of game"
+      ],
+      "preconditions": [
+        "all finalists satisfy FINAL-001 input preconditions",
+        "at least two finalists share both poweredCities and cash"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "two or more finalists tie on both poweredCities and cash",
+          "expected": "blocked: manual states no third tie-breaker; preserve tied finalists in the same tier pending independent rules review (see FINAL-A1)"
+        }
+      ],
+      "interactions": [
+        "FINAL-001"
+      ],
+      "caseIds": [
+        "FINAL-002-A1"
+      ],
+      "oracle": "Manual p. 8 'End of the Game and Winning the Game' omits any tie-breaker beyond remaining cash. Ambiguity is tracked in source-inventory.json under FINAL_RESOLUTION."
+    }
+  ],
+  "ambiguities": [
+    {
+      "id": "FINAL-A1",
+      "ruleIds": [
+        "FINAL-001",
+        "FINAL-002"
+      ],
+      "question": "How is a single winner determined (or is victory shared) when two or more players tie on both powered cities and remaining cash?",
+      "evidence": "Power Grid: Recharged manual, printed p. 8 ('End of the Game and Winning the Game'), specifies only most powered cities and then most remaining money as tie-breaker, with no third tie-breaker stated. Tracked in spec/rules/source-inventory.json under FINAL_RESOLUTION.",
+      "status": "resolved",
+      "resolution": "Project owner decided (2026-12-28): rank by poweredCities descending, then cash descending, then first to finish (lowest finishedOrder / input order).",
+      "requiredDisposition": "Independent rules review must confirm whether exact ties represent a shared victory (represented as a multi-player top tier in rankFinalists). Until resolved, do not invent a third tie-breaker such as connected cities, largest plant number, or seat/turn order."
+    }
+  ]
+}
