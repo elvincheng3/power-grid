@@ -1,0 +1,210 @@
+{
+  "fixtureVersion": "protocol-v1-synthetic",
+  "note": "Synthetic fixtures for UI protocol development. Not verified Power Grid: Recharged game data.",
+  "syntheticBoard": {
+    "mapId": "synthetic-demo-v1",
+    "isSynthetic": true,
+    "selectedRegionIds": ["region-a", "region-b"],
+    "cities": [
+      { "id": "n1", "label": "Northport", "regionId": "region-a", "metropolis": false, "occupants": ["seat-1"], "startingMarkerSeatIds": [], "trustMarker": false },
+      { "id": "n2", "label": "Ironbridge", "regionId": "region-a", "metropolis": true, "occupants": [], "startingMarkerSeatIds": [], "trustMarker": false },
+      { "id": "n3", "label": "Millvale", "regionId": "region-a", "metropolis": false, "occupants": ["seat-2"], "startingMarkerSeatIds": [], "trustMarker": false },
+      { "id": "s1", "label": "Sunridge", "regionId": "region-b", "metropolis": false, "occupants": [], "startingMarkerSeatIds": [], "trustMarker": false },
+      { "id": "s2", "label": "Coalhaven", "regionId": "region-b", "metropolis": false, "occupants": [], "startingMarkerSeatIds": [], "trustMarker": false },
+      { "id": "s3", "label": "Bayview", "regionId": "region-b", "metropolis": false, "occupants": [], "startingMarkerSeatIds": [], "trustMarker": false }
+    ],
+    "edges": [
+      { "fromCityId": "n1", "toCityId": "n2", "cost": 8 },
+      { "fromCityId": "n1", "toCityId": "n3", "cost": 12 },
+      { "fromCityId": "n2", "toCityId": "n3", "cost": 6 },
+      { "fromCityId": "n2", "toCityId": "s1", "cost": 15 },
+      { "fromCityId": "n3", "toCityId": "s2", "cost": 10 },
+      { "fromCityId": "s1", "toCityId": "s3", "cost": 9 },
+      { "fromCityId": "s1", "toCityId": "s2", "cost": 7 },
+      { "fromCityId": "s3", "toCityId": "s2", "cost": 14 }
+    ]
+  },
+  "states": {
+    "lobby": {
+      "room": {
+        "roomId": "demo-room-1",
+        "status": "lobby",
+        "config": {
+          "edition": "Power Grid: Recharged",
+          "mapId": "synthetic-demo-v1",
+          "playerCount": 2,
+          "options": { "startingCityOption": false, "trustVariant": false },
+          "engineVersion": "0.0.1",
+          "contentVersion": "recharged-manual-audit-1",
+          "locked": false
+        },
+        "connectedSeats": ["seat-1", "seat-2"],
+        "readySeats": ["seat-1"],
+        "hostSeatId": "seat-1",
+        "disabledReason": "Full Recharged Germany/USA configurations remain disabled pending verified content data."
+      },
+      "viewerSeatId": "seat-1",
+      "revision": 0,
+      "interactionId": null,
+      "round": 0,
+      "phase": "order",
+      "step": 1,
+      "orderDisplayMode": "seating_clockwise",
+      "activeActorSeatId": null,
+      "players": [
+        { "seatId": "seat-1", "displayName": "Alice", "role": "human", "connected": true, "seatingIndex": 0, "roundOrderRank": 1, "cash": 50, "connectedCities": 0, "plants": [], "auctionResolved": false },
+        { "seatId": "seat-2", "displayName": "Bob", "role": "human", "connected": true, "seatingIndex": 1, "roundOrderRank": 2, "cash": 50, "connectedCities": 0, "plants": [], "auctionResolved": false }
+      ],
+      "plantMarket": { "current": [], "future": [], "step3Market": false, "discountPlantId": null, "remainingDeckCount": 0 },
+      "resourceMarket": [],
+      "usaCoalReservePrice": null,
+      "auction": null,
+      "pendingTransitions": [],
+      "legalActions": [],
+      "history": [],
+      "result": null
+    },
+    "await_bid": {
+      "room": {
+        "roomId": "demo-room-1",
+        "status": "active",
+        "config": {
+          "edition": "Power Grid: Recharged",
+          "mapId": "synthetic-demo-v1",
+          "playerCount": 2,
+          "options": { "startingCityOption": false, "trustVariant": false },
+          "engineVersion": "0.0.1",
+          "contentVersion": "recharged-manual-audit-1",
+          "locked": true
+        },
+        "connectedSeats": ["seat-1", "seat-2"],
+        "readySeats": ["seat-1", "seat-2"],
+        "hostSeatId": "seat-1",
+        "disabledReason": null
+      },
+      "viewerSeatId": "seat-2",
+      "revision": 12,
+      "interactionId": "int-12",
+      "round": 2,
+      "phase": "auctions",
+      "step": 1,
+      "orderDisplayMode": "seating_clockwise",
+      "activeActorSeatId": "seat-2",
+      "players": [
+        {
+          "seatId": "seat-1",
+          "displayName": "Alice",
+          "role": "human",
+          "connected": true,
+          "seatingIndex": 0,
+          "roundOrderRank": 1,
+          "cash": 42,
+          "connectedCities": 1,
+          "plants": [{ "id": 5, "resourceTypes": ["coal", "oil"], "consumption": 2, "output": 1, "storedFuel": { "coal": 1, "oil": 0, "garbage": 0, "uranium": 0 } }],
+          "auctionResolved": false
+        },
+        {
+          "seatId": "seat-2",
+          "displayName": "Bob",
+          "role": "human",
+          "connected": true,
+          "seatingIndex": 1,
+          "roundOrderRank": 2,
+          "cash": 45,
+          "connectedCities": 1,
+          "plants": [{ "id": 3, "resourceTypes": ["oil"], "consumption": 2, "output": 1, "storedFuel": { "coal": 0, "oil": 2, "garbage": 0, "uranium": 0 } }],
+          "auctionResolved": false
+        }
+      ],
+      "plantMarket": {
+        "current": [
+          { "id": 14, "resourceTypes": ["garbage"], "consumption": 2, "output": 2, "storedFuel": { "coal": 0, "oil": 0, "garbage": 0, "uranium": 0 }, "discounted": true }
+        ],
+        "future": [],
+        "step3Market": false,
+        "discountPlantId": 14,
+        "remainingDeckCount": 24
+      },
+      "resourceMarket": [
+        { "resource": "coal", "price": 1, "occupied": 3, "capacity": 3 },
+        { "resource": "oil", "price": 3, "occupied": 3, "capacity": 3 },
+        { "resource": "garbage", "price": 6, "occupied": 3, "capacity": 3 },
+        { "resource": "uranium", "price": 14, "occupied": 1, "capacity": 1 }
+      ],
+      "usaCoalReservePrice": null,
+      "auction": {
+        "substate": "await_bid",
+        "nominatorSeatId": "seat-1",
+        "plantId": 14,
+        "highestBid": 14,
+        "highestBidderSeatId": "seat-1",
+        "activeBidderSeatIds": ["seat-1", "seat-2"],
+        "nextActorSeatId": "seat-2",
+        "pendingAcquisitionPlantId": null
+      },
+      "pendingTransitions": [
+        { "id": "step-2-pending", "label": "Step 2 pending Bureaucracy", "targetStep": 2, "effectiveBoundary": "bureaucracy" }
+      ],
+      "legalActions": [
+        { "type": "Bid", "label": "Place bid", "description": "Raise the current bid on plant 14.", "minAmount": 15, "maxAmount": 45 },
+        { "type": "PassBid", "label": "Pass this auction", "description": "Leave bidding for plant 14 only." }
+      ],
+      "history": [
+        { "id": "h-12", "revision": 12, "summary": "Alice nominated plant 14 for 14 Elektro.", "actorSeatId": "seat-1" }
+      ],
+      "result": null
+    },
+    "finished": {
+      "room": {
+        "roomId": "demo-room-1",
+        "status": "finished",
+        "config": {
+          "edition": "Power Grid: Recharged",
+          "mapId": "synthetic-demo-v1",
+          "playerCount": 2,
+          "options": { "startingCityOption": false, "trustVariant": false },
+          "engineVersion": "0.0.1",
+          "contentVersion": "recharged-manual-audit-1",
+          "locked": true
+        },
+        "connectedSeats": ["seat-1", "seat-2"],
+        "readySeats": ["seat-1", "seat-2"],
+        "hostSeatId": "seat-1",
+        "disabledReason": null
+      },
+      "viewerSeatId": "seat-1",
+      "revision": 64,
+      "interactionId": null,
+      "round": 9,
+      "phase": "final_resolution",
+      "step": 3,
+      "orderDisplayMode": "round_order",
+      "activeActorSeatId": null,
+      "players": [
+        { "seatId": "seat-1", "displayName": "Alice", "role": "human", "connected": true, "seatingIndex": 0, "roundOrderRank": 1, "cash": 31, "connectedCities": 6, "plants": [], "auctionResolved": true },
+        { "seatId": "seat-2", "displayName": "Bob", "role": "human", "connected": true, "seatingIndex": 1, "roundOrderRank": 2, "cash": 18, "connectedCities": 6, "plants": [], "auctionResolved": true }
+      ],
+      "plantMarket": { "current": [], "future": [], "step3Market": true, "discountPlantId": null, "remainingDeckCount": 0 },
+      "resourceMarket": [],
+      "usaCoalReservePrice": null,
+      "auction": null,
+      "pendingTransitions": [],
+      "legalActions": [],
+      "history": [
+        { "id": "h-64", "revision": 64, "summary": "Game ended. Alice wins tie-break on remaining cash (31 vs 18).", "actorSeatId": null }
+      ],
+      "result": [
+        { "rank": 1, "seatIds": ["seat-1"], "poweredCities": 6, "remainingCash": 31, "witnessBySeatId": { "seat-1": [14, 33] } },
+        { "rank": 2, "seatIds": ["seat-2"], "poweredCities": 6, "remainingCash": 18, "witnessBySeatId": { "seat-2": [5] } }
+      ]
+    }
+  },
+  "errors": {
+    "staleState": {
+      "code": "STALE_STATE",
+      "expectedRevision": 11,
+      "currentRevision": 12,
+      "message": "Your view is out of date. Refresh to revision 12 before submitting."
+    }
+  }
+}
