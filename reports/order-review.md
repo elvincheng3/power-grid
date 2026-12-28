@@ -1,6 +1,6 @@
 # ORDER source and acceptance review
 
-Status: reviewed with scope limits; implementation and red-run evidence are still pending.
+Status: reviewed after implementation with scope limits; focused challenge and mutation evidence recorded below.
 
 ## Source check
 
@@ -15,6 +15,24 @@ I independently checked the expected ordering against the publisher's Recharged 
 - The property check allows equal keys in either relative order, which is appropriate because the manual gives no third key. No exact-key result mutation is covered by a source rule because there is no specified outcome there.
 - The manual's “beginning of the game” random order is a separate case from subsequent two-key ordering; the current tests do not purport to cover setup randomness.
 
-## Handoff status
+## Validation and mutation evidence
 
-Challenge tests are authored but not run: the pending suite imports `dist/engine/order.js`, and no integrated order implementation/red handoff was available during review. The coordinator should rerun source-linked tests and the challenge set once the ORDER author supplies a runnable public API and confirms a behavioral red result. Until then, no engine correctness or green status is claimed.
+The coordinator reported a pre-implementation behavioral red run: 8 failures and 1 pass against the bootstrap stub. After `src/engine/order.ts` was ready, I ran:
+
+```sh
+npm run build
+node --test tests/challenges/order/order.test.mjs tests/pending/order/order.test.mjs
+```
+
+Result: 11/11 passed, including the current shard 0/4 (7,776 finite synthetic cases) and both challenge tests. This is module evidence only, not full-game validation.
+
+I then mutated only `dist/engine/order.js` and checked the challenge tests:
+
+| Mutation | Result | Detecting case |
+| --- | --- | --- |
+| Reverse city-count comparator (`right.cities - left.cities` → `left.cities - right.cities`) | Killed; challenge command exited 1 and both tests failed | Manual example/permutation test and tied-class ordering test |
+| Remove plant-number tiebreak (`|| right.highestPlant - left.highestPlant`) | Killed; challenge command exited 1 and both tests failed | Manual example/permutation test and tied-class ordering test |
+
+After both mutations, `npm run build` restored `dist/engine/order.js`; `node --test tests/challenges/order/order.test.mjs` then passed 2/2. No source file was mutated for these checks. Mutation outputs were transient in `/tmp/order-mutation-cities.txt` and `/tmp/order-mutation-plant.txt`.
+
+The exact-key tie test checks only the specified equivalence class. Its chosen identical plant key is a synthetic comparator input and is not asserted to represent a legal game state. The API's `highestPlant: 0` sentinel is likewise an implementation input convention, not a verified component value. Full order-domain coverage and all four shards remain outstanding.

@@ -10,7 +10,7 @@ export function validateRegisters(registers) {
     for (const field of ['appliesWhen', 'preconditions', 'boundaries', 'decisionTable', 'caseIds']) assert.ok(Array.isArray(rule[field]) && rule[field].length, `${rule.id}: missing ${field}`);
     assert.ok(Array.isArray(rule.interactions), `${rule.id}: missing interactions`);
     assert.ok(['specified','red','green','reviewed','blocked'].includes(rule.status), `${rule.id}: invalid status`);
-    for (const row of rule.decisionTable) assert.ok(row.conditions && row.expected, `${rule.id}: unresolved outcome`);
+    for (const row of rule.decisionTable) assert.ok(row.conditions && Object.hasOwn(row, 'expected') && row.expected !== null && row.expected !== '', `${rule.id}: unresolved outcome`);
     if (['green','reviewed'].includes(rule.status)) assert.ok(rule.implementation, `${rule.id}: missing implementation`);
   }
   return ids.size;
