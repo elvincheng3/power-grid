@@ -23,13 +23,15 @@ test('NET reviewer challenge: selected-zone shortest route includes transit and 
 test('NET reviewer challenge: a newly added origin can lower the next ordered build quote', () => {
   const board = {
     cities: ['A', 'B', 'C', 'D'].map((id) => city(id)),
-    edges: [edge('A', 'B', 10), edge('A', 'C', 1), edge('C', 'D', 1), edge('B', 'D', 10)],
+    edges: [edge('A', 'B', 10), edge('A', 'C', 20), edge('C', 'D', 20), edge('B', 'D', 1)],
   };
   const first = quoteConnection(board, ['play'], ['A'], 'B');
   assert.equal(first?.cost, 10);
+  // Transit through B costs 10 + 1 = 11, beating A-C-D (40).
+  assert.equal(quoteConnection(board, ['play'], ['A'], 'D')?.cost, 11);
   const second = quoteConnection(board, ['play'], ['A', 'B'], 'D');
-  assert.equal(second?.cost, 2);
-  assert.deepEqual(second?.path, ['A', 'C', 'D']);
+  assert.equal(second?.cost, 1);
+  assert.deepEqual(second?.path, ['B', 'D']);
 });
 
 test('NET reviewer challenge: parallel links use their cheapest edge', () => {

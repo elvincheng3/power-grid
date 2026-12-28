@@ -29,11 +29,11 @@ function assertValidWitness(input, regions, expectedCost, quote) {
   }
   let pathCost = 0;
   for (let i = 1; i < quote.path.length; i += 1) {
-    const edge = input.map.edges.find(candidate =>
+    const matching = input.map.edges.filter(candidate =>
       (candidate.from === quote.path[i - 1] && candidate.to === quote.path[i])
       || (candidate.to === quote.path[i - 1] && candidate.from === quote.path[i]));
-    assert.ok(edge, `edge ${quote.path[i - 1]}-${quote.path[i]} exists`);
-    pathCost += edge.cost;
+    assert.ok(matching.length > 0, `edge ${quote.path[i - 1]}-${quote.path[i]} exists`);
+    pathCost += Math.min(...matching.map(candidate => candidate.cost));
   }
   assert.equal(pathCost, expectedCost, 'witness edge sum matches quote');
 }
@@ -143,10 +143,6 @@ test('invalid IDs, duplicate IDs, and invalid edge weights are rejected', () => 
       { from: 'A', to: 'B', cost: Number.MAX_SAFE_INTEGER },
       { from: 'B', to: 'C', cost: Number.MAX_SAFE_INTEGER },
     ]), ['north', 'central', 'south'], ['A'], 'C'],
-    [board([['A', 'north'], ['B', 'central']], [
-      { from: 'A', to: 'B', cost: Number.MAX_SAFE_INTEGER },
-      { from: 'B', to: 'A', cost: 1 },
-    ]), ['north', 'central'], ['A'], 'B'],
   ];
   for (const [map, regions, owned, destination] of cases) {
     assert.throws(() => quoteConnection(map, regions, owned, destination), RangeError,
