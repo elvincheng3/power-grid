@@ -36,8 +36,8 @@ export function renderPlantMarket(container: HTMLElement, market: PlantMarketSum
   const meta = document.createElement('p');
   meta.className = 'muted';
   meta.textContent = market.step3Market
-    ? `Step 3 single-row market • Deck remaining: ${market.remainingDeckCount}`
-    : `Current (4) + Future (4) • Deck remaining: ${market.remainingDeckCount}`;
+    ? `Step 3 single-row market (${market.current.length}) • Deck remaining: ${market.remainingDeckCount}`
+    : `Current (${market.current.length}) + Future (${market.future.length}) • Deck remaining: ${market.remainingDeckCount}`;
   container.appendChild(meta);
 
   for (const plant of market.current) {
@@ -50,9 +50,9 @@ export function renderPlantMarket(container: HTMLElement, market: PlantMarketSum
   }
 
   if (!market.step3Market && market.future.length > 0) {
-    const futureHeading = document.createElement('p');
+    const futureHeading = document.createElement('h3');
     futureHeading.className = 'muted';
-    futureHeading.textContent = 'Future market:';
+    futureHeading.textContent = 'Future market';
     container.appendChild(futureHeading);
 
     for (const plant of market.future) {
@@ -78,6 +78,14 @@ export function renderResourceMarket(
   usaCoalReservePrice: number | null,
 ): void {
   container.innerHTML = '';
+
+  if (slots.length === 0 && usaCoalReservePrice === null) {
+    const empty = document.createElement('p');
+    empty.className = 'muted';
+    empty.textContent = 'No resource slots in this fixture.';
+    container.appendChild(empty);
+    return;
+  }
 
   for (const slot of slots) {
     const box = document.createElement('div');

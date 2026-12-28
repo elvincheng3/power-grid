@@ -61,26 +61,35 @@ export function renderDecisionControls(
 
     let amountInput: HTMLInputElement | null = null;
     if (action.type === 'Bid' || action.type === 'NominatePlant') {
+      const amountLabel = document.createElement('label');
+      amountLabel.className = 'muted';
+      amountLabel.textContent = `${action.label} amount`;
       amountInput = document.createElement('input');
       amountInput.type = 'number';
+      amountInput.step = '1';
+      amountInput.inputMode = 'numeric';
+      amountInput.required = true;
       amountInput.min = String(action.minAmount ?? 1);
       if (action.maxAmount !== undefined) amountInput.max = String(action.maxAmount);
       amountInput.value = String(action.minAmount ?? 1);
-      amountInput.setAttribute('aria-label', `${action.label} amount`);
-      card.appendChild(amountInput);
+      amountLabel.appendChild(amountInput);
+      card.appendChild(amountLabel);
     }
 
     let plantSelect: HTMLSelectElement | null = null;
     if (action.allowedPlantIds && action.allowedPlantIds.length > 0) {
+      const plantLabel = document.createElement('label');
+      plantLabel.className = 'muted';
+      plantLabel.textContent = `${action.label} plant`;
       plantSelect = document.createElement('select');
-      plantSelect.setAttribute('aria-label', `${action.label} plant`);
       for (const plantId of action.allowedPlantIds) {
         const option = document.createElement('option');
         option.value = String(plantId);
         option.textContent = `Plant #${plantId}`;
         plantSelect.appendChild(option);
       }
-      card.appendChild(plantSelect);
+      plantLabel.appendChild(plantSelect);
+      card.appendChild(plantLabel);
     }
 
     const submitBtn = document.createElement('button');
@@ -94,7 +103,17 @@ export function renderDecisionControls(
 
     submitBtn.addEventListener('click', () => {
       const payload: Record<string, unknown> = {};
-      if (amountInput) payload.amount = Number(amountInput.value);
+      if (amountInput) {
+        if (!amountInput.reportValidity()) return;
+        const parsed = Number(amountInput.value);
+        if (!Number.isSafeInteger(parsed)) {
+          amountInput.setCustomValidity('Enter a whole number.');
+          amountInput.reportValidity();
+          return;
+        }
+        amountInput.setCustomValidity('');
+        payload.amount = parsed;
+      }
       if (plantSelect) payload.plantId = Number(plantSelect.value);
       handlers.onSubmit(action.type, payload);
     });

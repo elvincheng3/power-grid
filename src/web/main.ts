@@ -172,14 +172,31 @@ function render(view: FixturePayload): void {
   }
 }
 
+let activeLoadSeq = 0;
+let activeLoadController: AbortController | null = null;
+
 async function loadFixture(name: string): Promise<void> {
-  const response = await fetch(`/api/fixtures/${encodeURIComponent(name)}`);
-  if (!response.ok) {
-    el('decision-summary').textContent = `Failed to load fixture "${name}" (${response.status}).`;
-    return;
+  const seq = ++activeLoadSeq;
+  activeLoadController?.abort();
+  const controller = new AbortController();
+  activeLoadController = controller;
+
+  try {
+    const response = await fetch(`/api/fixtures/${encodeURIComponent(name)}`, {
+      signal: controller.signal,
+    });
+    if (seq !== activeLoadSeq) return;
+    if (!response.ok) {
+      el('decision-summary').textContent = `Failed to load fixture "${name}" (${response.status}).`;
+      return;
+    }
+    const view = (await response.json()) as FixturePayload;
+    if (seq !== activeLoadSeq) return;
+    render(view);
+  } catch (error) {
+    if (seq !== activeLoadSeq || (error instanceof DOMException && error.name === 'AbortError')) return;
+    el('decision-summary').textContent = `Network error while loading fixture "${name}".`;
   }
-  const view = (await response.json()) as FixturePayload;
-  render(view);
 }
 
 const select = el<HTMLSelectElement>('fixture-select');
