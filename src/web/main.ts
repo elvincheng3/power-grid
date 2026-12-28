@@ -346,8 +346,29 @@ interface DemoState {
     occupied: number;
     capacity: number;
   }[];
+  cityOwners: Record<string, string[]>;
   history: { summary: string }[];
 }
+
+const DEMO_CITY_COORDS = [
+  { id: 'n1', name: 'Northport', x: 120, y: 120, region: 'A', metropolis: false, cost: 10 },
+  { id: 'n2', name: 'Ironbridge (M)', x: 290, y: 120, region: 'A', metropolis: true, cost: 14 },
+  { id: 'n3', name: 'Millvale', x: 205, y: 275, region: 'A', metropolis: false, cost: 10 },
+  { id: 's1', name: 'Sunridge', x: 510, y: 120, region: 'B', metropolis: false, cost: 12 },
+  { id: 's3', name: 'Bayview', x: 680, y: 120, region: 'B', metropolis: false, cost: 13 },
+  { id: 's2', name: 'Coalhaven', x: 595, y: 275, region: 'B', metropolis: false, cost: 10 },
+] as const;
+
+const DEMO_EDGES = [
+  { from: 'n1', to: 'n2', cost: 8 },
+  { from: 'n1', to: 'n3', cost: 12 },
+  { from: 'n2', to: 'n3', cost: 6 },
+  { from: 'n2', to: 's1', cost: 15 },
+  { from: 'n3', to: 's2', cost: 10 },
+  { from: 's1', to: 's3', cost: 9 },
+  { from: 's1', to: 's2', cost: 7 },
+  { from: 's3', to: 's2', cost: 14 },
+] as const;
 
 function createDemoState(): DemoState {
   return {
@@ -373,7 +394,11 @@ function createDemoState(): DemoState {
       { resource: 'garbage', price: 6, occupied: 2, capacity: 3 },
       { resource: 'uranium', price: 14, occupied: 1, capacity: 1 },
     ],
-    history: [{ summary: 'Demo game started — Alice and Bob each begin with 50 E and 1 city.' }],
+    cityOwners: {
+      n1: ['seat-1'],
+      n3: ['seat-2'],
+    },
+    history: [{ summary: 'Demo game started — Alice (Northport) and Bob (Millvale) each begin with 50 E.' }],
   };
 }
 
@@ -414,6 +439,87 @@ function renderDemo(): void {
   };
 
   render(view);
+
+  const mapContainer = el('map-container');
+  const svgNs = 'http://www.w3.org/2000/svg';
+  const svgEl = document.createElementNS(svgNs, 'svg');
+  svgEl.setAttribute('viewBox', '0 0 800 390');
+  svgEl.setAttribute('role', 'img');
+  svgEl.setAttribute('aria-label', 'Interactive synthetic Power Grid demo map');
+  svgEl.style.width = '100%';
+  svgEl.style.height = 'auto';
+  svgEl.style.display = 'block';
+  svgEl.style.borderRadius = '8px';
+  svgEl.style.border = '1px solid #c9bfa8';
+  svgEl.style.background = '#f7f3e8';
+
+  const makeSvg = (tag: string, attrs: Record<string, string>) => {
+    const node = document.createElementNS(svgNs, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  };
+
+  svgEl.appendChild(makeSvg('rect', { x: '24', y: '24', width: '364', height: '332', rx: '18', fill: '#e8f1f8', stroke: '#8ab4d8', 'stroke-width': '2' }));
+  svgEl.appendChild(makeSvg('rect', { x: '412', y: '24', width: '364', height: '332', rx: '18', fill: '#eef5ea', stroke: '#94bc86', 'stroke-width': '2' }));
+
+  const cityById = new Map(DEMO_CITY_COORDS.map(c => [c.id, c]));
+  for (const edge of DEMO_EDGES) {
+    const a = cityById.get(edge.from)!;
+    const b = cityById.get(edge.to)!;
+    svgEl.appendChild(makeSvg('line', { x1: String(a.x), y1: String(a.y), x2: String(b.x), y2: String(b.y), stroke: '#55606e', 'stroke-width': '3' }));
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2;
+    svgEl.appendChild(makeSvg('rect', { x: String(mx - 12), y: String(my - 11), width: '24', height: '22', rx: '6', fill: '#ffffff', stroke: '#55606e', 'stroke-width': '1' }));
+    const costText = makeSvg('text', { x: String(mx), y: String(my + 4), 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#1f2937' });
+    costText.textContent = String(edge.cost);
+    svgEl.appendChild(costText);
+  }
+
+  const log = (msg: string): void => {
+    demoState.history.unshift({ summary: msg });
+    demoState.revision += 1;
+  };
+
+  for (const city of DEMO_CITY_COORDS) {
+    const owners = demoState.cityOwners[city.id] ?? [];
+    const maxSlots = city.metropolis ? 1 : 3;
+    const alreadyOwned = owners.includes(active.seatId);
+    const hasRoom = owners.length < maxSlots;
+    const canBuildHere = demoState.phase === 'construction' && !alreadyOwned && hasRoom && active.cash >= city.cost;
+
+    const g = makeSvg('g', { transform: `translate(${city.x}, ${city.y})` });
+    if (canBuildHere) {
+      g.style.cursor = 'pointer';
+      g.appendChild(makeSvg('circle', { r: '31', fill: 'none', stroke: '#f59e0b', 'stroke-width': '4', 'stroke-dasharray': '6 3' }));
+      g.addEventListener('click', () => {
+        active.cash -= city.cost;
+        active.connectedCities += 1;
+        demoState.cityOwners[city.id] = [...owners, active.seatId];
+        log(`${active.displayName} built in ${city.name} for ${city.cost} E (${active.connectedCities} total).`);
+        if (active.connectedCities >= 5) {
+          demoState.phase = 'finished';
+          log(`Demo complete! ${active.displayName} reached 5 cities.`);
+        }
+        renderDemo();
+      });
+    }
+
+    g.appendChild(makeSvg('circle', { r: '24', fill: '#ffffff', stroke: city.metropolis ? '#b45309' : '#1f2937', 'stroke-width': '2.5' }));
+    for (let s = 0; s < maxSlots; s++) {
+      const owner = owners[s];
+      const fill = owner === 'seat-1' ? '#2563eb' : owner === 'seat-2' ? '#b91c1c' : '#f3f4f6';
+      const offsetX = maxSlots === 1 ? -5 : -16 + s * 11.5;
+      g.appendChild(makeSvg('rect', { x: String(offsetX), y: '-8', width: '9', height: '16', rx: '2', fill, stroke: '#4b5563', 'stroke-width': '1' }));
+    }
+
+    const label = makeSvg('text', { y: '41', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#111827' });
+    label.textContent = canBuildHere ? `${city.name} ($${city.cost})` : city.name;
+    g.appendChild(label);
+    svgEl.appendChild(g);
+  }
+
+  mapContainer.innerHTML = '';
+  mapContainer.appendChild(svgEl);
 
   const summary = el('decision-summary');
   const actionsContainer = el('legal-actions');
@@ -458,11 +564,6 @@ function renderDemo(): void {
 
   const addBtn = (label: string, desc: string, onClick: () => void, disabled = false): void =>
     addBtnTo(actionsContainer, label, desc, onClick, disabled);
-
-  const log = (msg: string): void => {
-    demoState.history.unshift({ summary: msg });
-    demoState.revision += 1;
-  };
 
   const advanceTurn = (nextPhase: DemoState['phase']): void => {
     if (demoState.activeIdx < demoState.players.length - 1) {
@@ -534,36 +635,11 @@ function renderDemo(): void {
       advanceTurn('construction');
     }, false, 'pass-button');
   } else if (demoState.phase === 'construction') {
-    const demoCities = [
-      { id: 'n1', name: 'Northport', cost: 10 },
-      { id: 'n2', name: 'Ironbridge (M)', cost: 14 },
-      { id: 'n3', name: 'Millvale', cost: 10 },
-      { id: 's1', name: 'Sunridge', cost: 12 },
-      { id: 's2', name: 'Coalhaven', cost: 10 },
-      { id: 's3', name: 'Bayview', cost: 13 },
-    ];
-    summary.textContent = `Round ${demoState.round} Construction — ${active.displayName} (${active.cash} E). Pick a city below:`;
-    const picker = document.createElement('div');
-    picker.className = 'city-picker';
-    for (const city of demoCities) {
-      addBtnTo(
-        picker,
-        city.name,
-        `${city.cost} E`,
-        () => {
-          active.cash -= city.cost;
-          active.connectedCities += 1;
-          log(`${active.displayName} built in ${city.name} for ${city.cost} E (${active.connectedCities} total).`);
-          if (active.connectedCities >= 5) {
-            demoState.phase = 'finished';
-            log(`Demo complete! ${active.displayName} reached 5 cities.`);
-          }
-          renderDemo();
-        },
-        active.cash < city.cost,
-      );
-    }
-    actionsContainer.appendChild(picker);
+    summary.textContent = `Round ${demoState.round} Construction — ${active.displayName} (${active.cash} E).`;
+    const hint = document.createElement('p');
+    hint.className = 'muted';
+    hint.textContent = 'Click any highlighted city directly on the board map to expand your network.';
+    actionsContainer.appendChild(hint);
     addBtnTo(footer, 'Pass / Done Building', 'Advance to Bureaucracy.', () => {
       log(`${active.displayName} finished building.`);
       advanceTurn('bureaucracy');
