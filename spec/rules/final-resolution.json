@@ -100,9 +100,9 @@
         "exact tie for non-first place on both powered cities and cash"
       ],
       "exceptions": [],
-      "implementation": null,
-      "status": "blocked",
-      "kind": "tabletop rule",
+      "implementation": "resolveWinner",
+      "status": "green",
+      "kind": "online policy",
       "appliesWhen": [
         "two or more finalists have identical poweredCities and identical cash at end of game"
       ],
@@ -134,7 +134,8 @@
       ],
       "question": "How is a single winner determined (or is victory shared) when two or more players tie on both powered cities and remaining cash?",
       "evidence": "Power Grid: Recharged manual, printed p. 8 ('End of the Game and Winning the Game'), specifies only most powered cities and then most remaining money as tie-breaker, with no third tie-breaker stated. Tracked in spec/rules/source-inventory.json under FINAL_RESOLUTION.",
-      "status": "unresolved",
+      "status": "resolved",
+      "resolution": "Project owner decided (2026-12-28): rank by poweredCities descending, then cash descending, then first to finish (lowest finishedOrder / input order).",
       "requiredDisposition": "Independent rules review must confirm whether exact ties represent a shared victory (represented as a multi-player top tier in rankFinalists). Until resolved, do not invent a third tie-breaker such as connected cities, largest plant number, or seat/turn order."
     }
   ]

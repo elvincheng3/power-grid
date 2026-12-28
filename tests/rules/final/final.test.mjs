@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rankFinalists } from '../../../dist/engine/final.js';
+import { rankFinalists, resolveWinner } from '../../../dist/engine/final.js';
 
 // Source: Power Grid: Recharged manual, printed p. 8, "End of the Game and
 // Winning the Game." Rank by most powered cities, then by most remaining cash.
@@ -117,3 +117,21 @@ for (const field of ['poweredCities', 'cash']) {
     });
   }
 }
+
+test('FINAL-002: resolveWinner breaks full tie by finishedOrder (first to finish)', () => {
+  assert.equal(resolveWinner([]), null);
+  assert.equal(
+    resolveWinner([
+      { id: 'p1', poweredCities: 17, cash: 20, finishedOrder: 2 },
+      { id: 'p2', poweredCities: 17, cash: 20, finishedOrder: 1 },
+    ]),
+    'p2',
+  );
+  assert.equal(
+    resolveWinner([
+      { id: 'first', poweredCities: 15, cash: 10 },
+      { id: 'second', poweredCities: 15, cash: 10 },
+    ]),
+    'first',
+  );
+});
