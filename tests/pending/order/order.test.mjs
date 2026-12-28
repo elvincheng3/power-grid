@@ -18,7 +18,7 @@ test('cities rank before plant size; plant size breaks a city tie', () => {
   ]);
 });
 
-test('zero cities and zero plant number are valid lower-bound inputs', () => {
+test('zero cities and zero plant sentinel are accepted API lower bounds', () => {
   assert.deepEqual(orderPlayers([
     { id: 'zero', cities: 0, highestPlant: 0 },
     { id: 'one', cities: 1, highestPlant: 0 },

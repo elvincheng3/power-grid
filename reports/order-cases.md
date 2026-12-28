@@ -19,18 +19,20 @@ function only.
 | Different city totals | More cities precede fewer, regardless of plant size | `cities rank before plant size`; `larger plant does not outrank` |
 | Equal cities, different highest plant | Larger plant precedes smaller | `cities rank before plant size` |
 | Both ranking values equal | Manual does not specify a further tie-breaker; no relative order asserted | finite-domain equivalence check |
-| Cities or plant number is zero | Accepted as the API's inclusive nonnegative boundary | `zero cities and zero plant number` |
+| Cities is zero, or highestPlant is the zero sentinel | Accepted as API inclusive nonnegative boundaries; zero plant is not a tabletop plant card | `zero cities and zero plant sentinel` |
 | Duplicate IDs, negative values, or fractional values | `RangeError` as API input validation, not tabletop behavior | validation tests |
 
 ## Oracle and finite domain
 
 `tests/reference/order-domain.mjs` expresses the two manual keys directly and
-does not import production code. The acceptance suite checks all 6⁴ assignments
-of four participants to `(cities ∈ {0,1,2}, highestPlant ∈ {1,2})`, and all 24
-input permutations for each assignment: 31,104 cases total. Cases are divided
-by assignment-index modulo four, yielding four disjoint shards of 7,776 cases.
-Each case verifies participant preservation and nonincreasing ranking keys;
-participants tied on both keys form an equivalence class.
+does not import production code. The acceptance suite checks a synthetic finite
+local domain: all 6⁴ assignments of four participants to
+`(cities ∈ {0,1,2}, highestPlant ∈ {1,2})`, and all 24 input permutations for
+each assignment: 31,104 cases total. This is not a feasible full-game state
+enumeration. Cases are divided by assignment-index modulo four, yielding four
+disjoint shards of 7,776 cases. Each case verifies participant preservation
+and nonincreasing ranking keys; participants tied on both keys form an
+equivalence class.
 
 Run each shard with:
 
@@ -40,6 +42,9 @@ ORDER_SHARD=1 node --test tests/pending/order/order.test.mjs
 ORDER_SHARD=2 node --test tests/pending/order/order.test.mjs
 ORDER_SHARD=3 node --test tests/pending/order/order.test.mjs
 ```
+
+The zero `highestPlant` case is API validation of the nonnegative lower bound,
+not a claim that a player has a plant numbered zero.
 
 ## Source ambiguity
 

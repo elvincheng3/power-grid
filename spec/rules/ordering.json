@@ -135,7 +135,7 @@
         "page": 4,
         "section": "Phase 2: Auction Power Plants; movement on player-order track"
       },
-      "requirement": "Keep the current round order distinct from phase participation markers: a player who buys a plant or opts out is moved to the corresponding numbered space in the bottom row, while the top-row order remains the round order used to find the next eligible auction participant. Exceptions: Trust is not an auction participant in the two-player variant; see the source inventory for its separate rules.",
+      "requirement": "Keep the current round order distinct from phase participation markers: a player who buys a plant or opts out is moved to the corresponding numbered space in the bottom row, and the next eligible participant is found by following the established order and skipping resolved players. Exceptions: Trust is not an auction participant in the two-player variant; see the source inventory for its separate rules.",
       "boundaries": [
         "first, middle, and last order positions",
         "purchased versus opted-out players",
