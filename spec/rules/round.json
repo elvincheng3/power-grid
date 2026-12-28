@@ -1,0 +1,68 @@
+{
+  "rules": [
+    {
+      "id": "ROUND-001",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 4,
+        "section": "Game Structure, Step 2, Step 3, and End of the Game"
+      },
+      "kind": "tabletop rule",
+      "requirement": "Advance game rounds strictly through order, auctions, resources, construction, and bureaucracy (incrementing the round on returning to order). Queue Step 2 transitions until entering bureaucracy and Step 3 transitions until the next phase boundary, ensuring activeStep only increases. When game end is triggered during construction, finish construction normally and transition directly to final-resolution (skipping bureaucracy income) and then finished.",
+      "appliesWhen": [
+        "creating initial round state",
+        "scheduling a Step 2 or Step 3 transition",
+        "marking game end triggered",
+        "advancing from one round phase to the next"
+      ],
+      "preconditions": [
+        "round is a positive integer",
+        "activeStep is 1, 2, or 3",
+        "phase is a valid RoundPhase"
+      ],
+      "boundaries": [
+        "order -> auctions -> resources -> construction -> bureaucracy -> order increments round by 1",
+        "pending transition targeting bureaucracy is held until entering bureaucracy",
+        "pending transition targeting next-phase applies at the very next phase boundary",
+        "step transitions are monotonic and ignore duplicates or steps <= activeStep",
+        "gameEndTriggered skips bureaucracy after construction and enters final-resolution then finished",
+        "finished remains finished"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "normal round cycle with no pending transitions or game end",
+          "expected": "order -> auctions -> resources -> construction -> bureaucracy -> order with round incremented"
+        },
+        {
+          "conditions": "Step 2 transition scheduled with effectiveBoundary 'bureaucracy'",
+          "expected": "activeStep stays 1 through intermediate phases and becomes 2 on entering bureaucracy"
+        },
+        {
+          "conditions": "Step 3 transition scheduled with effectiveBoundary 'next-phase'",
+          "expected": "activeStep becomes 3 at the next advancePhase boundary"
+        },
+        {
+          "conditions": "duplicate or non-increasing step transition scheduled",
+          "expected": "ignored without mutating state"
+        },
+        {
+          "conditions": "gameEndTriggered set during construction",
+          "expected": "construction continues until advancePhase, which skips bureaucracy to final-resolution then finished"
+        }
+      ],
+      "exceptions": [],
+      "interactions": [],
+      "caseIds": [
+        "ROUND-001-C1",
+        "ROUND-001-C2",
+        "ROUND-001-C3",
+        "ROUND-001-C4",
+        "ROUND-001-C5"
+      ],
+      "oracle": "Power Grid: Recharged manual pp. 4, 7-8; pure unit tests over createRoundState, scheduleStepTransition, markGameEndTriggered, and advancePhase",
+      "implementation": "advancePhase",
+      "status": "green"
+    }
+  ],
+  "ambiguities": []
+}

@@ -1,0 +1,67 @@
+{
+  "rules": [
+    {
+      "id": "RES-MKT-001",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 5,
+        "section": "Buying Resources"
+      },
+      "kind": "tabletop rule",
+      "requirement": "Purchase resources from the cheapest available market slots first (ascending by price). On the USA map, after regular coal market slots are exhausted, coal may be purchased from the USA coal reserve at price 8 each. Reject invalid quantities, insufficient stock, or insufficient cash atomically without mutating the input state.",
+      "appliesWhen": [
+        "buying coal, oil, garbage, or uranium from the resource market",
+        "buying coal on the USA map when regular coal slots are exhausted"
+      ],
+      "preconditions": [
+        "quantity is a positive safe integer",
+        "sufficient stock exists across eligible slots (including USA coal reserve when applicable)",
+        "buyer has cash >= total cost"
+      ],
+      "boundaries": [
+        "quantity <= 0 or non-safe integer rejected",
+        "multi-slot purchase consumes cheapest slots ascending by price",
+        "USA map coal falls back to usaCoalReserve at price 8",
+        "non-USA map ignores usaCoalReserve",
+        "insufficient stock rejected without mutating state",
+        "insufficient cash rejected without mutating state"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "unsorted slots with multiple prices and sufficient stock/cash",
+          "expected": "cheapest slots consumed first, totalCost equals sum of taken * price, remainingCash equals cash - totalCost"
+        },
+        {
+          "conditions": "usaMap true, resource coal, demand exceeds regular coal slots but fits with usaCoalReserve",
+          "expected": "regular slots exhausted first, remainder taken from usaCoalReserve at price 8"
+        },
+        {
+          "conditions": "usaMap false, resource coal, demand exceeds regular coal slots with usaCoalReserve > 0",
+          "expected": "rejected with ok: false; reserve ignored and state unmutated"
+        },
+        {
+          "conditions": "quantity <= 0 or non-integer or non-safe integer",
+          "expected": "rejected with ok: false and state unmutated"
+        },
+        {
+          "conditions": "totalCost > cash",
+          "expected": "rejected with ok: false and state unmutated"
+        }
+      ],
+      "exceptions": [],
+      "interactions": [],
+      "caseIds": [
+        "RES-MKT-001-C1",
+        "RES-MKT-001-C2",
+        "RES-MKT-001-C3",
+        "RES-MKT-001-C4",
+        "RES-MKT-001-C5",
+        "RES-MKT-001-C6"
+      ],
+      "oracle": "Power Grid: Recharged manual p. 5; pure unit tests over quoteAndBuyResource",
+      "implementation": "quoteAndBuyResource",
+      "status": "green"
+    }
+  ],
+  "ambiguities": []
+}

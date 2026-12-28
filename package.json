@@ -8,7 +8,8 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "npm run build && node --test tests/bootstrap/*.test.mjs tests/challenges/order/*.test.mjs tests/challenges/inventory/*.test.mjs tests/rules/inventory/*.test.mjs && node scripts/test_order.mjs",
+    "start": "node dist/server/main.js",
+    "test": "npm run build && node scripts/test_all.mjs",
     "check": "npm test && node scripts/check_rules.mjs && python3 scripts/check_docs.py"
   },
   "devDependencies": {
