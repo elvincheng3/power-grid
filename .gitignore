@@ -1,0 +1,21 @@
+# Dependencies and generated output
+node_modules/
+dist/
+coverage/
+reports/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Local game state and editor/system files
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+.DS_Store
+.idea/
