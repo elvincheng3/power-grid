@@ -27,7 +27,7 @@
       ],
       "exceptions": [],
       "implementation": "quoteConnection",
-      "status": "red",
+      "status": "green",
       "kind": "tabletop rule",
       "appliesWhen": [
         "quoting one newly connected city in a selected playing zone",
