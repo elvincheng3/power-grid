@@ -19,7 +19,14 @@ export function createFixtureServer() {
   const fixtures = JSON.parse(readFileSync(FIXTURES_PATH, 'utf8'));
 
   return createServer((req, res) => {
-    const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+    let url;
+    try {
+      url = new URL(req.url ?? '/', 'http://127.0.0.1');
+    } catch {
+      res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end('Bad request');
+      return;
+    }
 
     if (url.pathname === '/api/fixtures') {
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
@@ -28,15 +35,35 @@ export function createFixtureServer() {
     }
 
     if (url.pathname.startsWith('/api/fixtures/')) {
-      const name = decodeURIComponent(url.pathname.slice('/api/fixtures/'.length));
-      const state = fixtures.states[name];
-      if (!state) {
+      let name;
+      try {
+        name = decodeURIComponent(url.pathname.slice('/api/fixtures/'.length));
+      } catch {
+        res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'Malformed fixture name' }));
+        return;
+      }
+      if (!Object.hasOwn(fixtures.states, name)) {
         res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ error: `Unknown fixture: ${name}` }));
         return;
       }
+      const state = fixtures.states[name];
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ...state, board: fixtures.syntheticBoard }));
+      return;
+    }
+
+    if (url.pathname.startsWith('/dist/') && url.pathname.endsWith('.js')) {
+      const relative = url.pathname.slice('/dist/'.length);
+      const filePath = resolve(DIST_WEB_DIR, relative);
+      if (!filePath.startsWith(`${DIST_WEB_DIR}/`) || !existsSync(filePath)) {
+        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+        res.end('Not found');
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
+      res.end(readFileSync(filePath));
       return;
     }
 

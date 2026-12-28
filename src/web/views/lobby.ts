@@ -38,6 +38,9 @@ export function canStartGame(input: LobbyViewInput): { allowed: boolean; reason:
   if (input.room.disabledReason) {
     return { allowed: false, reason: input.room.disabledReason };
   }
+  if (input.players.length === 0 || input.players.length < input.room.config.playerCount) {
+    return { allowed: false, reason: 'Waiting for all configured seats to be filled.' };
+  }
   const allReady = input.players.every(p => input.room.readySeats.includes(p.seatId));
   if (!allReady) {
     return { allowed: false, reason: 'Waiting for all seated players to ready up.' };
@@ -57,12 +60,20 @@ export function renderLobbyPanel(container: HTMLElement, input: LobbyViewInput):
 
   const configList = document.createElement('div');
   configList.className = 'item-box';
-  configList.innerHTML = [
-    `<strong>${room.config.edition}</strong> (${room.config.locked ? 'Locked' : 'Editable'})`,
-    `Map: <code>${room.config.mapId}</code> • Players: ${room.config.playerCount}`,
-    `Engine: <code>${room.config.engineVersion}</code> • Content: <code>${room.config.contentVersion}</code>`,
-    `Options: starting-city=${room.config.options.startingCityOption ? 'on' : 'off'}, trust=${room.config.options.trustVariant ? 'on' : 'off'}`,
-  ].join('<br />');
+  const heading = document.createElement('strong');
+  heading.textContent = room.config.edition;
+  configList.appendChild(heading);
+  configList.appendChild(document.createTextNode(` (${room.config.locked ? 'Locked' : 'Editable'})`));
+  configList.appendChild(document.createElement('br'));
+  configList.appendChild(document.createTextNode(`Map: ${room.config.mapId} • Players: ${room.config.playerCount}`));
+  configList.appendChild(document.createElement('br'));
+  configList.appendChild(document.createTextNode(`Engine: ${room.config.engineVersion} • Content: ${room.config.contentVersion}`));
+  configList.appendChild(document.createElement('br'));
+  configList.appendChild(
+    document.createTextNode(
+      `Options: starting-city=${room.config.options.startingCityOption ? 'on' : 'off'}, trust=${room.config.options.trustVariant ? 'on' : 'off'}`,
+    ),
+  );
   card.appendChild(configList);
 
   if (room.status === 'paused') {
@@ -104,13 +115,13 @@ export function renderLobbyPanel(container: HTMLElement, input: LobbyViewInput):
   startBtn.className = 'action-button';
   startBtn.textContent = 'Start game';
   startBtn.disabled = !startState.allowed;
-  if (startState.reason) {
-    startBtn.title = startState.reason;
-  }
   card.appendChild(startBtn);
 
   if (startState.reason) {
+    const noteId = 'lobby-start-reason';
+    startBtn.setAttribute('aria-describedby', noteId);
     const note = document.createElement('p');
+    note.id = noteId;
     note.className = 'muted';
     note.textContent = startState.reason;
     card.appendChild(note);

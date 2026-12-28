@@ -84,7 +84,13 @@ function render(view: FixturePayload): void {
     const row = document.createElement('div');
     row.className = `player-row${player.seatId === view.activeActorSeatId ? ' active' : ''}`;
     const plantIds = player.plants.map(p => `#${p.id}`).join(', ') || 'none';
-    row.innerHTML = `<strong>#${player.roundOrderRank} ${player.displayName}</strong><br />Cash: ${player.cash} • Cities: ${player.connectedCities} • Plants: ${plantIds}`;
+    const title = document.createElement('strong');
+    title.textContent = `#${player.roundOrderRank} ${player.displayName}`;
+    const details = document.createElement('span');
+    details.textContent = `Cash: ${player.cash} • Cities: ${player.connectedCities} • Plants: ${plantIds}`;
+    row.appendChild(title);
+    row.appendChild(document.createElement('br'));
+    row.appendChild(details);
     playersList.appendChild(row);
   }
 
@@ -128,7 +134,14 @@ function render(view: FixturePayload): void {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'action-button';
-      button.innerHTML = `<strong>${action.label}</strong><br /><span class="muted">${action.description}</span>`;
+      const labelEl = document.createElement('strong');
+      labelEl.textContent = action.label;
+      const descEl = document.createElement('span');
+      descEl.className = 'muted';
+      descEl.textContent = action.description;
+      button.appendChild(labelEl);
+      button.appendChild(document.createElement('br'));
+      button.appendChild(descEl);
       button.addEventListener('click', () => {
         summary.textContent = `Draft preview only: "${action.type}" is wired in PR 5/6.`;
       });
@@ -159,14 +172,31 @@ function render(view: FixturePayload): void {
   }
 }
 
+let activeLoadSeq = 0;
+let activeLoadController: AbortController | null = null;
+
 async function loadFixture(name: string): Promise<void> {
-  const response = await fetch(`/api/fixtures/${encodeURIComponent(name)}`);
-  if (!response.ok) {
-    el('decision-summary').textContent = `Failed to load fixture "${name}" (${response.status}).`;
-    return;
+  const seq = ++activeLoadSeq;
+  activeLoadController?.abort();
+  const controller = new AbortController();
+  activeLoadController = controller;
+
+  try {
+    const response = await fetch(`/api/fixtures/${encodeURIComponent(name)}`, {
+      signal: controller.signal,
+    });
+    if (seq !== activeLoadSeq) return;
+    if (!response.ok) {
+      el('decision-summary').textContent = `Failed to load fixture "${name}" (${response.status}).`;
+      return;
+    }
+    const view = (await response.json()) as FixturePayload;
+    if (seq !== activeLoadSeq) return;
+    render(view);
+  } catch (error) {
+    if (seq !== activeLoadSeq || (error instanceof DOMException && error.name === 'AbortError')) return;
+    el('decision-summary').textContent = `Network error while loading fixture "${name}".`;
   }
-  const view = (await response.json()) as FixturePayload;
-  render(view);
 }
 
 const select = el<HTMLSelectElement>('fixture-select');

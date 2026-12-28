@@ -40,7 +40,7 @@ export interface PollDelayOptions {
 
 export function computeNextPollDelay(options: PollDelayOptions): number {
   const base = options.isHidden ? options.hiddenMs : options.baseMs;
-  if (options.consecutiveErrors <= 0) return base;
+  if (options.consecutiveErrors <= 0) return Math.min(base, options.maxBackoffMs);
   const scaled = base * Math.pow(2, options.consecutiveErrors);
   return Math.min(scaled, options.maxBackoffMs);
 }
@@ -64,7 +64,7 @@ export class ApiClient {
   constructor(options: ApiClientOptions) {
     this.baseUrl = options.baseUrl ?? '';
     this.roomId = options.roomId;
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    this.fetchImpl = options.fetchImpl ?? ((input, init) => fetch.call(globalThis, input, init));
   }
 
   async fetchView(sinceRevision: number | null): Promise<Response> {
@@ -87,6 +87,7 @@ export class ApiClient {
 export class RevisionPoller {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private stopped = false;
+  private generation = 0;
   private consecutiveErrors = 0;
 
   constructor(
@@ -96,35 +97,41 @@ export class RevisionPoller {
   ) {}
 
   start(): void {
+    this.stop();
     this.stopped = false;
-    this.schedule(0);
+    const gen = this.generation;
+    this.schedule(0, gen);
   }
 
   stop(): void {
     this.stopped = true;
+    this.generation += 1;
     if (this.timer !== null) {
       clearTimeout(this.timer);
       this.timer = null;
     }
   }
 
-  private schedule(delayMs: number): void {
-    if (this.stopped) return;
+  private schedule(delayMs: number, gen: number): void {
+    if (this.stopped || gen !== this.generation) return;
     this.timer = setTimeout(() => {
-      void this.tick();
+      this.timer = null;
+      void this.tick(gen);
     }, delayMs);
   }
 
-  private async tick(): Promise<void> {
-    if (this.stopped) return;
+  private async tick(gen: number): Promise<void> {
+    if (this.stopped || gen !== this.generation) return;
     try {
       const result = await this.pollOnce();
+      if (this.stopped || gen !== this.generation) return;
       this.consecutiveErrors = 0;
       if (result.status === 'finished') {
         this.stop();
         return;
       }
     } catch {
+      if (this.stopped || gen !== this.generation) return;
       this.consecutiveErrors += 1;
     }
     const nextDelay = computeNextPollDelay({
@@ -132,6 +139,6 @@ export class RevisionPoller {
       isHidden: this.isHidden(),
       consecutiveErrors: this.consecutiveErrors,
     });
-    this.schedule(nextDelay);
+    this.schedule(nextDelay, gen);
   }
 }
