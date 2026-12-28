@@ -8,7 +8,7 @@ function files(directory) {
 }
 // Pending packets are explicitly excluded while every game configuration is disabled.
 // Ordering's four disjoint shards are run separately with their own exact counts.
-const tests = ['tests/bootstrap', 'tests/rules', 'tests/challenges'].flatMap(files)
+const tests = ['tests/bootstrap', 'tests/rules', 'tests/challenges', 'tests/integration'].flatMap(files)
   .filter(path => path !== 'tests/rules/order/order.test.mjs').sort();
 for (const args of [['--test', ...tests], ['scripts/test_order.mjs']]) {
   const result = spawnSync(process.execPath, args, {stdio: 'inherit'});
