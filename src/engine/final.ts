@@ -72,3 +72,30 @@ export function rankFinalists(finalists: readonly Finalist[]): FinalRankingTier[
 
   return tiers;
 }
+
+/**
+ * Resolve a single winner per project-owner policy for FINAL-002:
+ * highest poweredCities, then highest cash, then lowest finishedOrder
+ * (first to finish; defaults to input order index when omitted).
+ * Returns null for an empty list.
+ */
+export function resolveWinner(finalists: readonly Finalist[]): string | null {
+  const tiers = rankFinalists(finalists);
+  const top = tiers[0];
+  if (!top) return null;
+  if (top.playerIds.length === 1) return top.playerIds[0]!;
+  const tied = new Set(top.playerIds);
+  let winner: { id: string; order: number } | null = null;
+  for (let i = 0; i < finalists.length; i += 1) {
+    const f = finalists[i]!;
+    if (!tied.has(f.id)) continue;
+    const order = f.finishedOrder ?? i;
+    if (typeof order !== 'number' || !Number.isSafeInteger(order) || order < 0) {
+      throw new RangeError('finishedOrder must be a non-negative safe integer');
+    }
+    if (winner === null || order < winner.order) {
+      winner = { id: f.id, order };
+    }
+  }
+  return winner ? winner.id : null;
+}

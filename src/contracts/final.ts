@@ -6,6 +6,8 @@ export interface Finalist {
   readonly id: string;
   readonly poweredCities: number;
   readonly cash: number;
+  /** Optional tie-break order (lower finished first) per project-owner policy for FINAL-002. */
+  readonly finishedOrder?: number;
 }
 
 /**
