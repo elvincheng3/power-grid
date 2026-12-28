@@ -33,9 +33,9 @@ test('no browser file references forbidden server-only state keys', () => {
 
 test('frontend shell meets baseline accessibility and responsive hooks', () => {
   const html = readFileSync('src/web/index.html', 'utf8');
-  assert.ok(html.includes('aria-live="polite"'), 'header status should announce updates');
+  assert.ok(html.includes('aria-live="polite"'), 'status summary should announce updates');
   assert.ok(html.includes('role="status"'), 'notice banners should expose status role');
-  assert.ok(html.includes('aria-label="Select protocol fixture"'), 'fixture selector needs accessible label');
+  assert.ok(html.includes('for="fixture-select"'), 'fixture selector needs associated visible label');
 
   const css = readFileSync('src/web/styles.css', 'utf8');
   assert.ok(css.includes('@media (max-width: 900px)'), 'responsive narrow-viewport breakpoint required');
