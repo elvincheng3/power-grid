@@ -1,0 +1,120 @@
+/* Tactile board-game visual polish layered over styles.css and mobile.css. */
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 16% 12%, rgba(255, 252, 244, 0.55) 0%, transparent 46%),
+    radial-gradient(circle at 86% 24%, rgba(245, 234, 210, 0.45) 0%, transparent 44%),
+    radial-gradient(ellipse at 50% 100%, rgba(168, 146, 108, 0.14) 0%, transparent 62%),
+    radial-gradient(rgba(120, 102, 74, 0.045) 1px, transparent 1px);
+  background-size: auto, auto, auto, 18px 18px;
+}
+
+/* Crisp hover lift transitions for power plant cards and action buttons */
+.plant-card {
+  box-shadow:
+    0 2px 4px rgba(28, 33, 38, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition:
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms ease,
+    border-color 140ms ease;
+}
+
+.action-button {
+  box-shadow:
+    0 1px 2px rgba(28, 33, 38, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition:
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 120ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+@media (hover: hover) {
+  .plant-card:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 7px 14px rgba(28, 33, 38, 0.18),
+      0 2px 4px rgba(28, 33, 38, 0.1);
+  }
+
+  .plant-card.discounted:hover {
+    box-shadow:
+      0 0 0 2px rgba(245, 158, 11, 0.55),
+      0 7px 14px rgba(180, 83, 9, 0.18);
+  }
+
+  .action-button:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    box-shadow:
+      0 4px 10px rgba(180, 83, 9, 0.14),
+      0 1px 3px rgba(28, 33, 38, 0.1);
+  }
+}
+
+.action-button:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(28, 33, 38, 0.1);
+}
+
+/* Subtle glossy depth on resource market tokens */
+.res-pip {
+  box-shadow: inset 0 1px 2px rgba(28, 33, 38, 0.14);
+}
+
+.res-pip.filled {
+  background-image: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0.08) 46%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.24),
+    0 1px 2px rgba(28, 33, 38, 0.22);
+}
+
+/* Refined focus rings across controls */
+.action-button:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+details > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.26);
+}
+
+.app-header select:focus-visible {
+  outline-color: var(--accent-bright);
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.34);
+}
+
+/* Gold-accented active turn badge glow */
+.player-row.active .player-head .badge {
+  background: linear-gradient(180deg, #fbbf24 0%, var(--accent-bright) 100%);
+  color: #1c1917;
+  border: 1px solid var(--accent);
+  box-shadow:
+    0 0 0 2px rgba(245, 158, 11, 0.24),
+    0 0 10px rgba(245, 158, 11, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plant-card,
+  .action-button {
+    transition: none;
+  }
+
+  .plant-card:hover,
+  .action-button:hover:not(:disabled),
+  .action-button:active:not(:disabled) {
+    transform: none;
+  }
+}

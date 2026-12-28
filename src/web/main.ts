@@ -302,7 +302,245 @@ function render(view: FixturePayload): void {
 let activeLoadSeq = 0;
 let activeLoadController: AbortController | null = null;
 
+interface DemoState {
+  revision: number;
+  round: number;
+  phase: 'auctions' | 'resources' | 'construction' | 'bureaucracy' | 'finished';
+  activeIdx: number;
+  players: {
+    seatId: string;
+    displayName: string;
+    cash: number;
+    connectedCities: number;
+    roundOrderRank: number;
+    plants: {
+      id: number;
+      resourceTypes: string[];
+      consumption: number;
+      output: number;
+      storedFuel: Record<string, number>;
+    }[];
+  }[];
+  plants: {
+    id: number;
+    resourceTypes: string[];
+    consumption: number;
+    output: number;
+    discounted?: boolean;
+  }[];
+  resources: {
+    resource: string;
+    price: number;
+    occupied: number;
+    capacity: number;
+  }[];
+  history: { summary: string }[];
+}
+
+function createDemoState(): DemoState {
+  return {
+    revision: 1,
+    round: 1,
+    phase: 'auctions',
+    activeIdx: 0,
+    players: [
+      { seatId: 'seat-1', displayName: 'Alice', cash: 50, connectedCities: 1, roundOrderRank: 1, plants: [] },
+      { seatId: 'seat-2', displayName: 'Bob', cash: 50, connectedCities: 1, roundOrderRank: 2, plants: [] },
+    ],
+    plants: [
+      { id: 3, resourceTypes: ['oil'], consumption: 2, output: 1, discounted: true },
+      { id: 4, resourceTypes: ['coal'], consumption: 2, output: 1 },
+      { id: 5, resourceTypes: ['coal', 'oil'], consumption: 2, output: 1 },
+      { id: 6, resourceTypes: ['garbage'], consumption: 1, output: 1 },
+    ],
+    resources: [
+      { resource: 'coal', price: 1, occupied: 3, capacity: 3 },
+      { resource: 'coal', price: 2, occupied: 3, capacity: 3 },
+      { resource: 'oil', price: 3, occupied: 3, capacity: 3 },
+      { resource: 'oil', price: 4, occupied: 3, capacity: 3 },
+      { resource: 'garbage', price: 6, occupied: 2, capacity: 3 },
+      { resource: 'uranium', price: 14, occupied: 1, capacity: 1 },
+    ],
+    history: [{ summary: 'Demo game started — Alice and Bob each begin with 50 E and 1 city.' }],
+  };
+}
+
+let demoState: DemoState = createDemoState();
+
+function renderDemo(): void {
+  const active = demoState.players[demoState.activeIdx] ?? demoState.players[0]!;
+  const view: FixturePayload = {
+    room: {
+      roomId: 'local-demo',
+      status: demoState.phase === 'finished' ? 'finished' : 'active',
+      disabledReason: 'Interactive synthetic local demo — not full verified Power Grid: Recharged rules.',
+    },
+    revision: demoState.revision,
+    round: demoState.round,
+    phase: demoState.phase,
+    step: demoState.round >= 3 ? 2 : 1,
+    orderDisplayMode: demoState.phase === 'resources' || demoState.phase === 'construction' ? 'reverse_round_order' : 'round_order',
+    activeActorSeatId: demoState.phase === 'finished' ? null : active.seatId,
+    players: demoState.players,
+    plantMarket: { current: demoState.plants },
+    resourceMarket: demoState.resources,
+    pendingTransitions: demoState.round === 2 && demoState.phase === 'auctions'
+      ? [{ label: 'Demo Step 2 starts next round' }]
+      : [],
+    legalActions: [],
+    history: demoState.history,
+    result: demoState.phase === 'finished'
+      ? [...demoState.players]
+          .sort((a, b) => b.connectedCities - a.connectedCities || b.cash - a.cash)
+          .map((p, i) => ({
+            rank: i + 1,
+            seatIds: [p.seatId],
+            poweredCities: p.connectedCities,
+            remainingCash: p.cash,
+          }))
+      : null,
+  };
+
+  render(view);
+
+  const summary = el('decision-summary');
+  const actionsContainer = el('legal-actions');
+  actionsContainer.innerHTML = '';
+
+  const addBtn = (label: string, desc: string, onClick: () => void, disabled = false): void => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'action-button';
+    btn.disabled = disabled;
+    const titleEl = document.createElement('strong');
+    titleEl.textContent = label;
+    const descEl = document.createElement('span');
+    descEl.className = 'muted';
+    descEl.textContent = desc;
+    btn.appendChild(titleEl);
+    btn.appendChild(document.createElement('br'));
+    btn.appendChild(descEl);
+    btn.addEventListener('click', onClick);
+    actionsContainer.appendChild(btn);
+  };
+
+  const log = (msg: string): void => {
+    demoState.history.unshift({ summary: msg });
+    demoState.revision += 1;
+  };
+
+  const advanceTurn = (nextPhase: DemoState['phase']): void => {
+    if (demoState.activeIdx < demoState.players.length - 1) {
+      demoState.activeIdx += 1;
+    } else {
+      demoState.activeIdx = 0;
+      demoState.phase = nextPhase;
+    }
+    renderDemo();
+  };
+
+  if (demoState.phase === 'auctions') {
+    summary.textContent = `Round ${demoState.round} Auctions — ${active.displayName}'s turn (${active.cash} E).`;
+    for (const plant of demoState.plants) {
+      const price = plant.discounted ? 1 : plant.id;
+      addBtn(
+        `Buy Plant #${plant.id} (${price} E)`,
+        `${fuelLabel(plant.resourceTypes)} • uses ${plant.consumption}, powers ${plant.output}`,
+        () => {
+          active.cash -= price;
+          active.plants.push({ ...plant, storedFuel: { coal: 0, oil: 0, garbage: 0, uranium: 0 } });
+          demoState.plants = demoState.plants.filter(p => p.id !== plant.id);
+          demoState.plants.push({
+            id: Math.min(50, plant.id + 7),
+            resourceTypes: plant.id % 2 === 0 ? ['coal'] : ['oil'],
+            consumption: 2,
+            output: Math.min(6, plant.output + 1),
+          });
+          demoState.plants.sort((a, b) => a.id - b.id);
+          log(`${active.displayName} bought Plant #${plant.id} for ${price} E.`);
+          advanceTurn('resources');
+        },
+        active.cash < price,
+      );
+    }
+    addBtn('Pass auctions', 'Keep cash and move on.', () => {
+      log(`${active.displayName} passed auctions.`);
+      advanceTurn('resources');
+    });
+  } else if (demoState.phase === 'resources') {
+    summary.textContent = `Round ${demoState.round} Resources — ${active.displayName}'s turn (${active.cash} E).`;
+    for (const slot of demoState.resources) {
+      if (slot.occupied <= 0) continue;
+      addBtn(
+        `Buy 1 ${slot.resource} (${slot.price} E)`,
+        `${slot.occupied}/${slot.capacity} left at $${slot.price}`,
+        () => {
+          active.cash -= slot.price;
+          slot.occupied -= 1;
+          const target = active.plants[0];
+          if (target) {
+            target.storedFuel[slot.resource] = (target.storedFuel[slot.resource] ?? 0) + 1;
+          }
+          log(`${active.displayName} bought 1 ${slot.resource} for ${slot.price} E.`);
+          renderDemo();
+        },
+        active.cash < slot.price,
+      );
+    }
+    addBtn('Done buying fuel', 'Advance to Construction.', () => {
+      log(`${active.displayName} finished buying fuel.`);
+      advanceTurn('construction');
+    });
+  } else if (demoState.phase === 'construction') {
+    summary.textContent = `Round ${demoState.round} Construction — ${active.displayName}'s turn (${active.cash} E).`;
+    addBtn(
+      'Build 1 City (10 E)',
+      `Expand network from ${active.connectedCities} to ${active.connectedCities + 1} cities.`,
+      () => {
+        active.cash -= 10;
+        active.connectedCities += 1;
+        log(`${active.displayName} built a city for 10 E (${active.connectedCities} total).`);
+        if (active.connectedCities >= 5) {
+          demoState.phase = 'finished';
+          log(`Demo complete! ${active.displayName} reached 5 cities.`);
+        }
+        renderDemo();
+      },
+      active.cash < 10,
+    );
+    addBtn('Done building', 'Advance to Bureaucracy.', () => {
+      log(`${active.displayName} finished building.`);
+      advanceTurn('bureaucracy');
+    });
+  } else if (demoState.phase === 'bureaucracy') {
+    const income = Math.max(10, active.connectedCities * 14);
+    summary.textContent = `Round ${demoState.round} Bureaucracy — ${active.displayName} earns ${income} E.`;
+    addBtn(`Collect ${income} E income`, 'Advance to next round.', () => {
+      active.cash += income;
+      log(`${active.displayName} collected ${income} E income.`);
+      if (demoState.activeIdx === demoState.players.length - 1) {
+        demoState.round += 1;
+      }
+      advanceTurn('auctions');
+    });
+  } else {
+    summary.textContent = 'Demo game finished! Start a new game below.';
+  }
+
+  addBtn('Reset Demo Game', 'Restart at Round 1 with fresh markets.', () => {
+    demoState = createDemoState();
+    renderDemo();
+  });
+}
+
 async function loadFixture(name: string): Promise<void> {
+  if (name === 'live_demo') {
+    activeLoadSeq += 1;
+    activeLoadController?.abort();
+    renderDemo();
+    return;
+  }
+
   const seq = ++activeLoadSeq;
   activeLoadController?.abort();
   const controller = new AbortController();
