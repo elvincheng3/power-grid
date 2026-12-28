@@ -12,15 +12,15 @@
         <h1>Power Grid: Recharged</h1>
         <span class="badge badge-muted" id="room-badge">Room: —</span>
       </div>
-      <div class="header-status" aria-live="polite">
+      <div class="header-status">
         <span class="badge" id="phase-badge">Phase: —</span>
         <span class="badge" id="step-badge">Step: —</span>
         <span class="badge" id="revision-badge">Rev: —</span>
         <span class="badge badge-connected" id="connection-badge">Fixtures</span>
       </div>
-      <label class="fixture-switcher">
+      <label class="fixture-switcher" for="fixture-select">
         <span>Dev fixture</span>
-        <select id="fixture-select" aria-label="Select protocol fixture">
+        <select id="fixture-select">
           <option value="lobby">lobby</option>
           <option value="await_bid" selected>await_bid</option>
           <option value="finished">finished</option>
@@ -69,7 +69,7 @@
       <aside class="decision-panel" aria-label="Active decision">
         <div class="card sticky-card">
           <h2>Active Decision</h2>
-          <p class="muted" id="decision-summary">Select a fixture to inspect available actions.</p>
+          <p class="muted" id="decision-summary" aria-live="polite">Select a fixture to inspect available actions.</p>
           <div id="legal-actions" class="stack"></div>
           <div id="result-panel" class="stack" hidden></div>
         </div>
