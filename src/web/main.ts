@@ -216,30 +216,42 @@ function render(view: FixturePayload): void {
     empty.textContent = 'No resource slots in this fixture.';
     resourceMarket.appendChild(empty);
   } else {
+    // One compact card per resource showing total remaining & next cheapest price
+    const grouped = new Map<string, { totalOccupied: number; totalCapacity: number; nextPrice: number | null }>();
     for (const slot of view.resourceMarket) {
+      const prev = grouped.get(slot.resource) ?? { totalOccupied: 0, totalCapacity: 0, nextPrice: null };
+      prev.totalOccupied += slot.occupied;
+      prev.totalCapacity += slot.capacity;
+      if (slot.occupied > 0 && (prev.nextPrice === null || slot.price < prev.nextPrice)) {
+        prev.nextPrice = slot.price;
+      }
+      grouped.set(slot.resource, prev);
+    }
+
+    for (const [resource, info] of grouped.entries()) {
       const tile = document.createElement('div');
-      tile.className = `res-tile res-${slot.resource}`;
+      tile.className = `res-tile res-${resource}`;
 
       const head = document.createElement('div');
       head.className = 'res-head';
       const name = document.createElement('span');
-      name.textContent = slot.resource;
+      name.textContent = resource;
       const price = document.createElement('span');
-      price.textContent = `$${slot.price}`;
+      price.textContent = info.nextPrice !== null ? `Next $${info.nextPrice}` : 'Empty';
       head.appendChild(name);
       head.appendChild(price);
 
       const pips = document.createElement('div');
       pips.className = 'res-pips';
-      for (let i = 0; i < slot.capacity; i++) {
+      for (let i = 0; i < info.totalCapacity; i++) {
         const pip = document.createElement('span');
-        pip.className = `res-pip${i < slot.occupied ? ' filled' : ''}`;
+        pip.className = `res-pip${i < info.totalOccupied ? ' filled' : ''}`;
         pips.appendChild(pip);
       }
 
       const count = document.createElement('span');
       count.className = 'res-count';
-      count.textContent = `${slot.occupied}/${slot.capacity} stocked`;
+      count.textContent = `${info.totalOccupied}/${info.totalCapacity} left`;
 
       tile.appendChild(head);
       tile.appendChild(pips);
@@ -407,10 +419,30 @@ function renderDemo(): void {
   const actionsContainer = el('legal-actions');
   actionsContainer.innerHTML = '';
 
-  const addBtn = (label: string, desc: string, onClick: () => void, disabled = false): void => {
+  const stageBanner = document.createElement('div');
+  stageBanner.className = `decision-stage-banner stage-${demoState.phase}`;
+  const stageLabel = document.createElement('span');
+  stageLabel.textContent = demoState.phase === 'finished' ? 'Game Over' : `Stage: ${demoState.phase}`;
+  const stagePlayer = document.createElement('span');
+  stagePlayer.textContent = demoState.phase === 'finished' ? `Round ${demoState.round}` : active.displayName;
+  stageBanner.appendChild(stageLabel);
+  stageBanner.appendChild(stagePlayer);
+  actionsContainer.appendChild(stageBanner);
+
+  const footer = document.createElement('div');
+  footer.className = 'decision-footer';
+
+  const addBtnTo = (
+    target: HTMLElement,
+    label: string,
+    desc: string,
+    onClick: () => void,
+    disabled = false,
+    extraClass = '',
+  ): void => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'action-button';
+    btn.className = `action-button${extraClass ? ` ${extraClass}` : ''}`;
     btn.disabled = disabled;
     const titleEl = document.createElement('strong');
     titleEl.textContent = label;
@@ -421,8 +453,11 @@ function renderDemo(): void {
     btn.appendChild(document.createElement('br'));
     btn.appendChild(descEl);
     btn.addEventListener('click', onClick);
-    actionsContainer.appendChild(btn);
+    target.appendChild(btn);
   };
+
+  const addBtn = (label: string, desc: string, onClick: () => void, disabled = false): void =>
+    addBtnTo(actionsContainer, label, desc, onClick, disabled);
 
   const log = (msg: string): void => {
     demoState.history.unshift({ summary: msg });
@@ -440,7 +475,7 @@ function renderDemo(): void {
   };
 
   if (demoState.phase === 'auctions') {
-    summary.textContent = `Round ${demoState.round} Auctions — ${active.displayName}'s turn (${active.cash} E).`;
+    summary.textContent = `Round ${demoState.round} Auctions — ${active.displayName} (${active.cash} E). Pick a plant or pass.`;
     for (const plant of demoState.plants) {
       const price = plant.discounted ? 1 : plant.id;
       addBtn(
@@ -463,55 +498,76 @@ function renderDemo(): void {
         active.cash < price,
       );
     }
-    addBtn('Pass auctions', 'Keep cash and move on.', () => {
+    addBtnTo(footer, 'Pass / Done with Auctions', 'Keep cash and move to the next turn.', () => {
       log(`${active.displayName} passed auctions.`);
       advanceTurn('resources');
-    });
+    }, false, 'pass-button');
   } else if (demoState.phase === 'resources') {
-    summary.textContent = `Round ${demoState.round} Resources — ${active.displayName}'s turn (${active.cash} E).`;
+    summary.textContent = `Round ${demoState.round} Resources — ${active.displayName} (${active.cash} E). Top/cheapest slot is always bought first.`;
+    const byResource = new Map<string, DemoState['resources'][number]>();
     for (const slot of demoState.resources) {
       if (slot.occupied <= 0) continue;
+      const existing = byResource.get(slot.resource);
+      if (!existing || slot.price < existing.price) {
+        byResource.set(slot.resource, slot);
+      }
+    }
+    for (const [resource, slot] of byResource.entries()) {
       addBtn(
-        `Buy 1 ${slot.resource} (${slot.price} E)`,
-        `${slot.occupied}/${slot.capacity} left at $${slot.price}`,
+        `Buy 1 ${resource} ($${slot.price})`,
+        `Cheapest available slot`,
         () => {
           active.cash -= slot.price;
           slot.occupied -= 1;
           const target = active.plants[0];
           if (target) {
-            target.storedFuel[slot.resource] = (target.storedFuel[slot.resource] ?? 0) + 1;
+            target.storedFuel[resource] = (target.storedFuel[resource] ?? 0) + 1;
           }
-          log(`${active.displayName} bought 1 ${slot.resource} for ${slot.price} E.`);
+          log(`${active.displayName} bought 1 ${resource} for ${slot.price} E.`);
           renderDemo();
         },
         active.cash < slot.price,
       );
     }
-    addBtn('Done buying fuel', 'Advance to Construction.', () => {
+    addBtnTo(footer, 'Pass / Done Buying Fuel', 'Advance to Construction.', () => {
       log(`${active.displayName} finished buying fuel.`);
       advanceTurn('construction');
-    });
+    }, false, 'pass-button');
   } else if (demoState.phase === 'construction') {
-    summary.textContent = `Round ${demoState.round} Construction — ${active.displayName}'s turn (${active.cash} E).`;
-    addBtn(
-      'Build 1 City (10 E)',
-      `Expand network from ${active.connectedCities} to ${active.connectedCities + 1} cities.`,
-      () => {
-        active.cash -= 10;
-        active.connectedCities += 1;
-        log(`${active.displayName} built a city for 10 E (${active.connectedCities} total).`);
-        if (active.connectedCities >= 5) {
-          demoState.phase = 'finished';
-          log(`Demo complete! ${active.displayName} reached 5 cities.`);
-        }
-        renderDemo();
-      },
-      active.cash < 10,
-    );
-    addBtn('Done building', 'Advance to Bureaucracy.', () => {
+    const demoCities = [
+      { id: 'n1', name: 'Northport', cost: 10 },
+      { id: 'n2', name: 'Ironbridge (M)', cost: 14 },
+      { id: 'n3', name: 'Millvale', cost: 10 },
+      { id: 's1', name: 'Sunridge', cost: 12 },
+      { id: 's2', name: 'Coalhaven', cost: 10 },
+      { id: 's3', name: 'Bayview', cost: 13 },
+    ];
+    summary.textContent = `Round ${demoState.round} Construction — ${active.displayName} (${active.cash} E). Pick a city below:`;
+    const picker = document.createElement('div');
+    picker.className = 'city-picker';
+    for (const city of demoCities) {
+      addBtnTo(
+        picker,
+        city.name,
+        `${city.cost} E`,
+        () => {
+          active.cash -= city.cost;
+          active.connectedCities += 1;
+          log(`${active.displayName} built in ${city.name} for ${city.cost} E (${active.connectedCities} total).`);
+          if (active.connectedCities >= 5) {
+            demoState.phase = 'finished';
+            log(`Demo complete! ${active.displayName} reached 5 cities.`);
+          }
+          renderDemo();
+        },
+        active.cash < city.cost,
+      );
+    }
+    actionsContainer.appendChild(picker);
+    addBtnTo(footer, 'Pass / Done Building', 'Advance to Bureaucracy.', () => {
       log(`${active.displayName} finished building.`);
       advanceTurn('bureaucracy');
-    });
+    }, false, 'pass-button');
   } else if (demoState.phase === 'bureaucracy') {
     const income = Math.max(10, active.connectedCities * 14);
     summary.textContent = `Round ${demoState.round} Bureaucracy — ${active.displayName} earns ${income} E.`;
@@ -527,10 +583,11 @@ function renderDemo(): void {
     summary.textContent = 'Demo game finished! Start a new game below.';
   }
 
-  addBtn('Reset Demo Game', 'Restart at Round 1 with fresh markets.', () => {
+  addBtnTo(footer, 'Reset Demo Game', 'Restart at Round 1 with fresh markets.', () => {
     demoState = createDemoState();
     renderDemo();
   });
+  actionsContainer.appendChild(footer);
 }
 
 async function loadFixture(name: string): Promise<void> {

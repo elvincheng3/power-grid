@@ -172,6 +172,49 @@ body {
   margin: 0;
 }
 
+/* Active Decision stage themes & consistent Pass footer */
+.decision-stage-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.6rem;
+  color: #ffffff;
+  background: #374151;
+}
+
+.stage-auctions { background: #b45309; }
+.stage-resources { background: #0f766e; }
+.stage-construction { background: #c2410c; }
+.stage-bureaucracy { background: #15803d; }
+.stage-finished { background: #a16207; }
+
+.decision-footer {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.pass-button {
+  background: #efe9da;
+  border-color: #9ca3af;
+  font-weight: 700;
+}
+
+.city-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.4rem;
+}
+
 .sticky-card {
   position: sticky;
   top: 1rem;
