@@ -10,6 +10,7 @@ declare module 'node:http' {
   }
   export interface ServerResponse {
     statusCode: number;
+    readonly headersSent: boolean;
     setHeader(name: string, value: string): this;
     writeHead(statusCode: number, headers?: Record<string, string | number>): this;
     end(chunk?: string | Uint8Array): this;

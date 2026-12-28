@@ -1,0 +1,297 @@
+/* Mobile and tablet responsive overrides for Power Grid: Recharged UI. */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.app-header {
+  padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+}
+
+.notice-banner {
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+}
+
+.app-layout {
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+}
+
+.app-footer {
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+  padding-bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+}
+
+.map-frame {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  border-radius: 8px;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  button,
+  select,
+  input,
+  .action-button,
+  .fixture-switcher select,
+  .item-box select,
+  .item-box input[type='number'] {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  .action-button {
+    padding: 0.65rem 0.85rem;
+  }
+
+  .fixture-switcher select,
+  .item-box select,
+  .item-box input[type='number'] {
+    padding: 0.5rem 0.65rem;
+    font-size: 1rem;
+  }
+
+  details.card > summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-header {
+    gap: 0.55rem 0.9rem;
+    padding: max(0.65rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px))
+      0.65rem max(1rem, env(safe-area-inset-left, 0px));
+  }
+
+  .header-brand {
+    flex-wrap: wrap;
+    gap: 0.4rem 0.6rem;
+    min-width: 0;
+  }
+
+  .header-status {
+    min-width: 0;
+    gap: 0.35rem;
+  }
+
+  .fixture-switcher {
+    min-width: 0;
+  }
+
+  .notice-banner {
+    padding: 0.5rem max(1rem, env(safe-area-inset-right, 0px)) 0.5rem
+      max(1rem, env(safe-area-inset-left, 0px));
+  }
+
+  .app-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+    padding: 0.85rem max(1rem, env(safe-area-inset-right, 0px)) 0.85rem
+      max(1rem, env(safe-area-inset-left, 0px));
+  }
+
+  .table-area,
+  .decision-panel {
+    min-width: 0;
+    gap: 0.85rem;
+  }
+
+  .card {
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.8rem 0.9rem;
+  }
+
+  .card-header {
+    flex-wrap: wrap;
+  }
+
+  .sticky-card {
+    position: static;
+  }
+
+  .players-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 0.6rem;
+  }
+
+  .player-row {
+    min-width: 0;
+  }
+
+  .player-head {
+    flex-wrap: wrap;
+  }
+
+  .markets-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 0.85rem;
+  }
+
+  .plant-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(102px, 100%), 1fr));
+    gap: 0.5rem;
+  }
+
+  .plant-card {
+    min-width: 0;
+  }
+
+  .resource-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr));
+    gap: 0.45rem;
+  }
+
+  .res-tile {
+    min-width: 0;
+  }
+
+  .item-box,
+  .stack {
+    min-width: 0;
+  }
+
+  .app-footer {
+    padding: 0.85rem max(1rem, env(safe-area-inset-right, 0px))
+      max(0.85rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+  }
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    padding: max(0.6rem, env(safe-area-inset-top, 0px)) max(0.75rem, env(safe-area-inset-right, 0px))
+      0.6rem max(0.75rem, env(safe-area-inset-left, 0px));
+  }
+
+  .header-brand {
+    justify-content: space-between;
+    gap: 0.35rem 0.5rem;
+  }
+
+  .header-brand h1 {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  .header-status {
+    gap: 0.3rem;
+  }
+
+  .badge {
+    font-size: 0.72rem;
+    padding: 0.14rem 0.48rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .fixture-switcher {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .fixture-switcher select {
+    flex: 1 1 auto;
+    max-width: 220px;
+    min-width: 0;
+  }
+
+  .notice-banner {
+    padding: 0.5rem max(0.75rem, env(safe-area-inset-right, 0px)) 0.5rem
+      max(0.75rem, env(safe-area-inset-left, 0px));
+  }
+
+  .app-layout {
+    gap: 0.75rem;
+    padding: 0.75rem max(0.75rem, env(safe-area-inset-right, 0px)) 0.75rem
+      max(0.75rem, env(safe-area-inset-left, 0px));
+  }
+
+  .table-area,
+  .decision-panel {
+    gap: 0.75rem;
+  }
+
+  .card {
+    padding: 0.75rem;
+    border-radius: 8px;
+  }
+
+  .map-frame img,
+  .map-frame svg {
+    min-width: 520px;
+    height: auto;
+  }
+
+  .players-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+    gap: 0.55rem;
+  }
+
+  .player-row {
+    padding: 0.6rem 0.65rem;
+    overflow-wrap: anywhere;
+  }
+
+  .markets-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .plant-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(92px, 100%), 1fr));
+    gap: 0.45rem;
+  }
+
+  .plant-card-top {
+    font-size: 0.95rem;
+    padding: 0.25rem 0.4rem;
+  }
+
+  .plant-card-fuel {
+    font-size: 0.68rem;
+    padding: 0.15rem 0.25rem;
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  .plant-card-bottom {
+    font-size: 0.74rem;
+    padding: 0.24rem 0.4rem;
+  }
+
+  .resource-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+    gap: 0.45rem;
+  }
+
+  .item-box,
+  .history-list {
+    overflow-wrap: anywhere;
+  }
+
+  .history-list {
+    padding-left: 1rem;
+  }
+
+  .app-footer {
+    padding: 0.75rem max(0.75rem, env(safe-area-inset-right, 0px))
+      max(0.75rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
+  }
+}

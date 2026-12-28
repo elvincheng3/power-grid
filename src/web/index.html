@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Power Grid: Recharged — UI Shell (Synthetic Fixtures)</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/mobile.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-brand">
+        <h1>Power Grid: Recharged</h1>
+        <span class="badge badge-muted" id="room-badge">Room: —</span>
+      </div>
+      <div class="header-status">
+        <span class="badge" id="phase-badge">Phase: —</span>
+        <span class="badge" id="step-badge">Step: —</span>
+        <span class="badge" id="revision-badge">Rev: —</span>
+        <span class="badge badge-connected" id="connection-badge">Fixtures</span>
+      </div>
+      <label class="fixture-switcher" for="fixture-select">
+        <span>Dev fixture</span>
+        <select id="fixture-select">
+          <option value="lobby">lobby</option>
+          <option value="await_bid" selected>await_bid</option>
+          <option value="finished">finished</option>
+        </select>
+      </label>
+    </header>
+
+    <div class="notice-banner" id="disabled-banner" role="status" hidden></div>
+    <div class="notice-banner notice-warning" id="transition-banner" role="status" hidden></div>
+
+    <main class="app-layout">
+      <section class="table-area" aria-label="Game board and public state">
+        <div class="card map-card">
+          <div class="card-header">
+            <h2>Board</h2>
+            <span class="badge badge-muted" id="map-badge">Synthetic Demo Map</span>
+          </div>
+          <div class="map-frame" id="map-container">
+            <img
+              src="/assets/synthetic-map.svg"
+              alt="Synthetic 6-city schematic demo map (not verified Germany or USA Recharged board data)"
+            />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Players</h2>
+            <span class="badge badge-muted" id="order-mode-badge">Order: —</span>
+          </div>
+          <div id="players-list" class="players-grid"></div>
+        </div>
+
+        <div class="markets-grid">
+          <div class="card">
+            <h2>Plant Market</h2>
+            <div id="plant-market" class="stack"></div>
+          </div>
+          <div class="card">
+            <h2>Resource Market</h2>
+            <div id="resource-market" class="stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="decision-panel" aria-label="Active decision">
+        <div class="card sticky-card">
+          <h2>Active Decision</h2>
+          <p class="muted" id="decision-summary" aria-live="polite">Select a fixture to inspect available actions.</p>
+          <div id="legal-actions" class="stack"></div>
+          <div id="result-panel" class="stack" hidden></div>
+        </div>
+
+        <details class="card" open>
+          <summary><strong>Public History</strong></summary>
+          <ul id="history-list" class="history-list"></ul>
+        </details>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      Synthetic protocol fixture harness — not a live multiplayer server. Verified Power Grid:
+      Recharged Germany/USA board data remains blocked pending independent transcription review.
+    </footer>
+
+    <script type="module" src="/dist/main.js"></script>
+  </body>
+</html>
