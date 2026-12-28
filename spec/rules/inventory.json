@@ -1,0 +1,78 @@
+{
+  "rules": [
+    {
+      "id": "INV-CAP-001",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 3,
+        "section": "The Power Plants, item 3 and examples"
+      },
+      "requirement": "A power plant stores only resource types it can use and stores at most twice its consumption. A coal/oil hybrid shares one total capacity across coal and oil. Ecological plants with no resource types and consumption zero cannot store resources.",
+      "boundaries": [
+        "zero stored resources",
+        "capacity exactly twice consumption",
+        "one token above capacity",
+        "single-resource plant with incompatible resource tokens",
+        "hybrid shared total at and above capacity",
+        "ecological plant with zero and positive fuel",
+        "negative and fractional fuel quantities",
+        "negative and fractional consumption"
+      ],
+      "exceptions": [],
+      "implementation": "canStoreFuel",
+      "status": "red",
+      "kind": "tabletop rule",
+      "appliesWhen": [
+        "fuel storage validation",
+        "single-resource, hybrid, and ecological power plants"
+      ],
+      "preconditions": [
+        "resourceTypes contains supported resource identifiers",
+        "plant and fuel records have the documented shape"
+      ],
+      "decisionTable": [
+        {
+          "conditions": "coal plant consumption 2; coal 4; other resources 0",
+          "expected": true
+        },
+        {
+          "conditions": "coal plant consumption 2; coal 5; other resources 0",
+          "expected": false
+        },
+        {
+          "conditions": "coal/oil hybrid consumption 2; coal 2 and oil 2",
+          "expected": true
+        },
+        {
+          "conditions": "coal/oil hybrid consumption 2; coal 3 and oil 2",
+          "expected": false
+        },
+        {
+          "conditions": "ecological plant has no resource types and consumption 0; all fuel 0",
+          "expected": true
+        },
+        {
+          "conditions": "ecological plant has any positive fuel amount",
+          "expected": false
+        },
+        {
+          "conditions": "any fuel amount or consumption is negative or fractional",
+          "expected": false
+        }
+      ],
+      "interactions": [],
+      "caseIds": [
+        "INV-CAP-001-C1",
+        "INV-CAP-001-C2",
+        "INV-CAP-001-C3",
+        "INV-CAP-001-C4",
+        "INV-CAP-001-C5",
+        "INV-CAP-001-C6",
+        "INV-CAP-001-C7",
+        "INV-CAP-001-C8"
+      ],
+      "oracle": "Manual p. 3 capacity statement and examples; exhaustive synthetic 0..5 fuel assignments checked using direct capacity arithmetic independent of production code"
+    }
+  ],
+  "ambiguities": []
+}
