@@ -1,0 +1,79 @@
+{
+  "rules": [
+    {
+      "id": "NET-QUOTE-001",
+      "source": {
+        "url": "https://www.riograndegames.com/wp-content/uploads/2018/12/Power-Grid-Recharged-Rules.pdf",
+        "page": 5,
+        "section": "Phase 4: Build Houses; Important rules to follow"
+      },
+      "requirement": "To connect a new city, pay the cheapest connection cost from any city in the player's network, using only cities and connections inside the selected playing zone. A path may pass through a city without placing a house there. Previously paid routes are paid again for each new city. The destination's city-entry/building charge is outside this quote API. A player without a network pays no connection cost to their first city.",
+      "boundaries": [
+        "no owned cities and selected destination",
+        "no owned cities and destination outside selected regions",
+        "one or more owned origins with different route costs",
+        "all equal shortest routes",
+        "zero-cost edges",
+        "unreachable destination",
+        "selected-zone restriction on an otherwise cheaper route",
+        "unowned transit city regardless of occupancy by other players",
+        "destination already owned",
+        "duplicate city, owned-city, or region IDs",
+        "unknown origin or destination IDs",
+        "negative or non-safe edge cost",
+        "cheapest route sum overflows a safe integer",
+        "overflowing non-cheapest route beside a safe cheapest route",
+        "parallel undirected edges with different weights"
+      ],
+      "exceptions": [],
+      "implementation": "quoteConnection",
+      "status": "red",
+      "kind": "tabletop rule",
+      "appliesWhen": [
+        "quoting one newly connected city in a selected playing zone",
+        "a player has either no network or one or more already connected cities"
+      ],
+      "preconditions": [
+        "board city IDs and edge endpoints identify board cities",
+        "selected region IDs identify board regions",
+        "edge weights are nonnegative safe integers",
+        "owned cities are unique board city IDs"
+      ],
+      "decisionTable": [
+        { "conditions": "ownedCities is empty and destination is in a selected region", "expected": "cost 0 and path containing only destination" },
+        { "conditions": "ownedCities is empty and destination is outside selected regions", "expected": "null" },
+        { "conditions": "destination is already owned", "expected": "RangeError" },
+        { "conditions": "destination is enabled but no enabled route exists from any owned city", "expected": "null" },
+        { "conditions": "enabled route exists from at least one owned city", "expected": "minimum route sum and a simple shortest path witness" },
+        { "conditions": "any provided ID is invalid or duplicated, any edge weight is negative/non-safe, or the cheapest route sum overflows safe integer", "expected": "RangeError" },
+        { "conditions": "a non-cheapest route sum overflows but a finite safe route exists", "expected": "finite safe cheapest quote" },
+        { "conditions": "parallel edges connect the same two cities", "expected": "use the lowest-weight edge as the connection cost" }
+      ],
+      "interactions": [],
+      "caseIds": [
+        "NET-QUOTE-001-MANUAL",
+        "NET-QUOTE-001-EXHAUSTIVE-3NODE",
+        "NET-QUOTE-001-REGION-BOUNDARY",
+        "NET-QUOTE-001-TRANSIT-OCCUPANCY",
+        "NET-QUOTE-001-ORIGIN-MINIMUM",
+        "NET-QUOTE-001-INVALID",
+        "NET-QUOTE-001-IMMUTABILITY"
+      ],
+      "oracle": "Manual p. 5 rules and example establish cheapest connection(s), transit through a city without a house, selected-zone restriction, and rebuilding routes at new-city time. Independent Floyd-Warshall all-pairs shortest paths over the explicit 3-city synthetic edge domain; multi-origin expected cost is minimum of origin-to-destination distances. Path witness is checked for graph membership, simple vertices, selected-region membership, and exact oracle cost.",
+      "finiteDomain": {
+        "cities": 3,
+        "regions": ["north", "central", "south"],
+        "edgeStatesPerUndirectedPair": ["absent", 0, 1, 2],
+        "graphs": 64,
+        "selectedRegionSubsets": 7,
+        "destinationAndOwnedSubsetTuplesWithDestinationEnabled": 27,
+        "expectedCases": 1728,
+        "shards": [
+          { "id": "NET-QUOTE-3NODE-00-1F", "lowerInclusive": 0, "upperInclusive": 31, "graphCases": 864 },
+          { "id": "NET-QUOTE-3NODE-20-3F", "lowerInclusive": 32, "upperInclusive": 63, "graphCases": 864 }
+        ]
+      }
+    }
+  ],
+  "ambiguities": []
+}
