@@ -1,0 +1,300 @@
+
+> power-grid-engine@0.0.1 build
+> tsc
+
+TAP version 13
+# Subtest: manual style graph: cheapest connection can pass through an unowned city
+not ok 1 - manual style graph: cheapest connection can pass through an unowned city
+  ---
+  duration_ms: 4.763875
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:41:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+
+      assert.ok(quote && Array.isArray(quote.path))
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    assertValidWitness (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:16:10)
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:48:3)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.start (node:internal/test_runner/test:833:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: cheapest origin wins and the same route can be quoted again for another city
+not ok 2 - cheapest origin wins and the same route can be quoted again for another city
+  ---
+  duration_ms: 0.172375
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:52:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+
+      assert.ok(quote && Array.isArray(quote.path))
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    assertValidWitness (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:16:10)
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:60:3)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: first city has zero connection cost and must be in a selected region
+not ok 3 - first city has zero connection cost and must be in a selected region
+  ---
+  duration_ms: 0.496458
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + null
+    - {
+    -   cost: 0,
+    -   path: [
+    -     'A'
+    -   ]
+    - }
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    cost: 0
+    path:
+      0: 'A'
+  actual: ~
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:67:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+# Subtest: occupied or unowned transit city does not block a path
+not ok 4 - occupied or unowned transit city does not block a path
+  ---
+  duration_ms: 0.560542
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:71:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+
+      assert.ok(quote && Array.isArray(quote.path))
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    assertValidWitness (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:16:10)
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:79:3)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+# Subtest: routes outside selected regions are unavailable even when cheaper
+ok 5 - routes outside selected regions are unavailable even when cheaper
+  ---
+  duration_ms: 0.216958
+  ...
+# Subtest: zero-weight links and equal-cost shortest paths return a valid witness
+not ok 6 - zero-weight links and equal-cost shortest paths return a valid witness
+  ---
+  duration_ms: 0.11225
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:91:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+
+      assert.ok(quote && Array.isArray(quote.path))
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    assertValidWitness (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:16:10)
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:99:3)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+# Subtest: parallel edges use the cheapest connection between their cities
+not ok 7 - parallel edges use the cheapest connection between their cities
+  ---
+  duration_ms: 0.076167
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:102:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+
+      assert.ok(quote && Array.isArray(quote.path))
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    assertValidWitness (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:16:10)
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:109:3)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+# Subtest: overflowing detour does not invalidate a safe cheapest route
+not ok 8 - overflowing detour does not invalidate a safe cheapest route
+  ---
+  duration_ms: 0.074541
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:112:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+
+      assert.ok(quote && Array.isArray(quote.path))
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    assertValidWitness (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:16:10)
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:120:3)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+# Subtest: already-owned destination is rejected
+not ok 9 - already-owned destination is rejected
+  ---
+  duration_ms: 0.327667
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:123:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception (RangeError).'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:125:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+# Subtest: invalid IDs, duplicate IDs, and invalid edge weights are rejected
+not ok 10 - invalid IDs, duplicate IDs, and invalid edge weights are rejected
+  ---
+  duration_ms: 0.514709
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:128:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception (RangeError): {"map":{"cities":[{"id":"A","region":"north"},{"id":"B","region":"central"}],"edges":[{"from":"A","to":"B","cost":1}]},"regions":["north"],"owned":["missing"],"destination":"B"}'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:152:12)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+# Subtest: quote calculation does not mutate board or arguments
+ok 11 - quote calculation does not mutate board or arguments
+  ---
+  duration_ms: 0.367208
+  ...
+# Subtest: exhaustive NET-QUOTE-3NODE-00-1F independent all-pairs oracle (864 cases)
+not ok 12 - exhaustive NET-QUOTE-3NODE-00-1F independent all-pairs oracle (864 cases)
+  ---
+  duration_ms: 0.225875
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:206:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+
+      assert.ok(quote && Array.isArray(quote.path))
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    assertValidWitness (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:16:10)
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:225:15)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+# Subtest: exhaustive NET-QUOTE-3NODE-20-3F independent all-pairs oracle (864 cases)
+not ok 13 - exhaustive NET-QUOTE-3NODE-20-3F independent all-pairs oracle (864 cases)
+  ---
+  duration_ms: 0.07075
+  location: '/Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:206:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+
+      assert.ok(quote && Array.isArray(quote.path))
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    assertValidWitness (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:16:10)
+    TestContext.<anonymous> (file:///Users/elvin/Projects/games/power-grid/tests/pending/network/quote.test.mjs:225:15)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+    Test.postRun (node:internal/test_runner/test:1045:19)
+    Test.run (node:internal/test_runner/test:973:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:633:7)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 2
+# fail 11
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81.874958
