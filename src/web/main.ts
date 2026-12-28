@@ -84,7 +84,13 @@ function render(view: FixturePayload): void {
     const row = document.createElement('div');
     row.className = `player-row${player.seatId === view.activeActorSeatId ? ' active' : ''}`;
     const plantIds = player.plants.map(p => `#${p.id}`).join(', ') || 'none';
-    row.innerHTML = `<strong>#${player.roundOrderRank} ${player.displayName}</strong><br />Cash: ${player.cash} • Cities: ${player.connectedCities} • Plants: ${plantIds}`;
+    const title = document.createElement('strong');
+    title.textContent = `#${player.roundOrderRank} ${player.displayName}`;
+    const details = document.createElement('span');
+    details.textContent = `Cash: ${player.cash} • Cities: ${player.connectedCities} • Plants: ${plantIds}`;
+    row.appendChild(title);
+    row.appendChild(document.createElement('br'));
+    row.appendChild(details);
     playersList.appendChild(row);
   }
 
@@ -128,7 +134,14 @@ function render(view: FixturePayload): void {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'action-button';
-      button.innerHTML = `<strong>${action.label}</strong><br /><span class="muted">${action.description}</span>`;
+      const labelEl = document.createElement('strong');
+      labelEl.textContent = action.label;
+      const descEl = document.createElement('span');
+      descEl.className = 'muted';
+      descEl.textContent = action.description;
+      button.appendChild(labelEl);
+      button.appendChild(document.createElement('br'));
+      button.appendChild(descEl);
       button.addEventListener('click', () => {
         summary.textContent = `Draft preview only: "${action.type}" is wired in PR 5/6.`;
       });

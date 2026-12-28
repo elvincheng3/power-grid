@@ -28,13 +28,20 @@ export function createFixtureServer() {
     }
 
     if (url.pathname.startsWith('/api/fixtures/')) {
-      const name = decodeURIComponent(url.pathname.slice('/api/fixtures/'.length));
-      const state = fixtures.states[name];
-      if (!state) {
+      let name;
+      try {
+        name = decodeURIComponent(url.pathname.slice('/api/fixtures/'.length));
+      } catch {
+        res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'Malformed fixture name' }));
+        return;
+      }
+      if (!Object.hasOwn(fixtures.states, name)) {
         res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ error: `Unknown fixture: ${name}` }));
         return;
       }
+      const state = fixtures.states[name];
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ...state, board: fixtures.syntheticBoard }));
       return;
