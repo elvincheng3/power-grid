@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="map-title map-desc">
+  <title id="map-title">Synthetic Demo Power Grid Map</title>
+  <desc id="map-desc">A 6-city synthetic schematic map across two regions (North and South) used for frontend protocol development. Not verified Power Grid: Recharged Germany or USA board data.</desc>
+
+  <style>
+    .region-north { fill: #e8f1f8; stroke: #8ab4d8; stroke-width: 2; }
+    .region-south { fill: #eef5ea; stroke: #94bc86; stroke-width: 2; }
+    .edge { stroke: #55606e; stroke-width: 3; stroke-linecap: round; }
+    .edge-label-bg { fill: #ffffff; stroke: #55606e; stroke-width: 1; }
+    .edge-label { font: 600 12px system-ui, sans-serif; fill: #1f2937; text-anchor: middle; dominant-baseline: central; }
+    .city-node { fill: #ffffff; stroke: #1f2937; stroke-width: 2.5; }
+    .city-metro { stroke: #b45309; stroke-width: 3; }
+    .city-label { font: 600 13px system-ui, sans-serif; fill: #111827; text-anchor: middle; }
+    .slot { fill: #f3f4f6; stroke: #6b7280; stroke-width: 1; }
+    .region-label { font: 700 12px system-ui, sans-serif; fill: #4b5563; letter-spacing: 0.08em; }
+    .banner-text { font: 500 12px system-ui, sans-serif; fill: #6b7280; text-anchor: middle; }
+  </style>
+
+  <!-- Regions -->
+  <rect class="region-north" x="24" y="24" width="364" height="332" rx="18" />
+  <rect class="region-south" x="412" y="24" width="364" height="332" rx="18" />
+  <text class="region-label" x="44" y="48">SYNTHETIC REGION A (NORTH)</text>
+  <text class="region-label" x="432" y="48">SYNTHETIC REGION B (SOUTH)</text>
+
+  <!-- Edges -->
+  <g id="edges">
+    <line class="edge" data-from="n1" data-to="n2" x1="120" y1="120" x2="290" y2="120" />
+    <line class="edge" data-from="n1" data-to="n3" x1="120" y1="120" x2="205" y2="275" />
+    <line class="edge" data-from="n2" data-to="n3" x1="290" y1="120" x2="205" y2="275" />
+    <line class="edge" data-from="n2" data-to="s1" x1="290" y1="120" x2="510" y2="120" />
+    <line class="edge" data-from="n3" data-to="s2" x1="205" y1="275" x2="595" y2="275" />
+    <line class="edge" data-from="s1" data-to="s3" x1="510" y1="120" x2="680" y2="120" />
+    <line class="edge" data-from="s1" data-to="s2" x1="510" y1="120" x2="595" y2="275" />
+    <line class="edge" data-from="s3" data-to="s2" x1="680" y1="120" x2="595" y2="275" />
+  </g>
+
+  <!-- Edge Cost Badges -->
+  <g id="edge-costs">
+    <rect class="edge-label-bg" x="193" y="109" width="24" height="22" rx="6" />
+    <text class="edge-label" x="205" y="120">8</text>
+
+    <rect class="edge-label-bg" x="150" y="186" width="24" height="22" rx="6" />
+    <text class="edge-label" x="162" y="197">12</text>
+
+    <rect class="edge-label-bg" x="236" y="186" width="24" height="22" rx="6" />
+    <text class="edge-label" x="248" y="197">6</text>
+
+    <rect class="edge-label-bg" x="388" y="109" width="24" height="22" rx="6" />
+    <text class="edge-label" x="400" y="120">15</text>
+
+    <rect class="edge-label-bg" x="388" y="264" width="24" height="22" rx="6" />
+    <text class="edge-label" x="400" y="275">10</text>
+
+    <rect class="edge-label-bg" x="583" y="109" width="24" height="22" rx="6" />
+    <text class="edge-label" x="595" y="120">9</text>
+
+    <rect class="edge-label-bg" x="540" y="186" width="24" height="22" rx="6" />
+    <text class="edge-label" x="552" y="197">7</text>
+
+    <rect class="edge-label-bg" x="626" y="186" width="24" height="22" rx="6" />
+    <text class="edge-label" x="638" y="197">14</text>
+  </g>
+
+  <!-- Cities -->
+  <g id="cities">
+    <g id="city-n1" transform="translate(120, 120)">
+      <circle class="city-node" r="24" />
+      <rect class="slot" x="-16" y="-8" width="9" height="16" rx="2" />
+      <rect class="slot" x="-4.5" y="-8" width="9" height="16" rx="2" />
+      <rect class="slot" x="7" y="-8" width="9" height="16" rx="2" />
+      <text class="city-label" y="42">Northport</text>
+    </g>
+
+    <g id="city-n2" transform="translate(290, 120)">
+      <circle class="city-node city-metro" r="24" />
+      <rect class="slot" x="-5" y="-8" width="10" height="16" rx="2" />
+      <text class="city-label" y="42">Ironbridge (M)</text>
+    </g>
+
+    <g id="city-n3" transform="translate(205, 275)">
+      <circle class="city-node" r="24" />
+      <rect class="slot" x="-16" y="-8" width="9" height="16" rx="2" />
+      <rect class="slot" x="-4.5" y="-8" width="9" height="16" rx="2" />
+      <rect class="slot" x="7" y="-8" width="9" height="16" rx="2" />
+      <text class="city-label" y="42">Millvale</text>
+    </g>
+
+    <g id="city-s1" transform="translate(510, 120)">
+      <circle class="city-node" r="24" />
+      <rect class="slot" x="-16" y="-8" width="9" height="16" rx="2" />
+      <rect class="slot" x="-4.5" y="-8" width="9" height="16" rx="2" />
+      <rect class="slot" x="7" y="-8" width="9" height="16" rx="2" />
+      <text class="city-label" y="42">Sunridge</text>
+    </g>
+
+    <g id="city-s3" transform="translate(680, 120)">
+      <circle class="city-node" r="24" />
+      <rect class="slot" x="-16" y="-8" width="9" height="16" rx="2" />
+      <rect class="slot" x="-4.5" y="-8" width="9" height="16" rx="2" />
+      <rect class="slot" x="7" y="-8" width="9" height="16" rx="2" />
+      <text class="city-label" y="42">Bayview</text>
+    </g>
+
+    <g id="city-s2" transform="translate(595, 275)">
+      <circle class="city-node" r="24" />
+      <rect class="slot" x="-16" y="-8" width="9" height="16" rx="2" />
+      <rect class="slot" x="-4.5" y="-8" width="9" height="16" rx="2" />
+      <rect class="slot" x="7" y="-8" width="9" height="16" rx="2" />
+      <text class="city-label" y="42">Coalhaven</text>
+    </g>
+  </g>
+
+  <text class="banner-text" x="400" y="390">Synthetic schematic map for UI protocol development — not verified Germany or USA Recharged board data</text>
+</svg>
