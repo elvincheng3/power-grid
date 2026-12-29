@@ -1,3 +1,5 @@
+import { GERMANY_CITY_COORDS, REGION_COLORS } from './assets/germany-layout.js';
+
 interface FixturePayload {
   readonly room: {
     readonly roomId: string;
@@ -443,9 +445,9 @@ function renderDemo(): void {
   const mapContainer = el('map-container');
   const svgNs = 'http://www.w3.org/2000/svg';
   const svgEl = document.createElementNS(svgNs, 'svg');
-  svgEl.setAttribute('viewBox', '0 0 800 390');
+  svgEl.setAttribute('viewBox', '0 0 800 810');
   svgEl.setAttribute('role', 'img');
-  svgEl.setAttribute('aria-label', 'Interactive synthetic Power Grid demo map');
+  svgEl.setAttribute('aria-label', 'Interactive Germany Power Grid map (42 cities)');
   svgEl.style.width = '100%';
   svgEl.style.height = 'auto';
   svgEl.style.display = 'block';
@@ -459,43 +461,31 @@ function renderDemo(): void {
     return node;
   };
 
-  svgEl.appendChild(makeSvg('rect', { x: '24', y: '24', width: '364', height: '332', rx: '18', fill: '#e8f1f8', stroke: '#8ab4d8', 'stroke-width': '2' }));
-  svgEl.appendChild(makeSvg('rect', { x: '412', y: '24', width: '364', height: '332', rx: '18', fill: '#eef5ea', stroke: '#94bc86', 'stroke-width': '2' }));
-
-  const cityById = new Map(DEMO_CITY_COORDS.map(c => [c.id, c]));
-  for (const edge of DEMO_EDGES) {
-    const a = cityById.get(edge.from)!;
-    const b = cityById.get(edge.to)!;
-    svgEl.appendChild(makeSvg('line', { x1: String(a.x), y1: String(a.y), x2: String(b.x), y2: String(b.y), stroke: '#55606e', 'stroke-width': '3' }));
-    const mx = (a.x + b.x) / 2;
-    const my = (a.y + b.y) / 2;
-    svgEl.appendChild(makeSvg('rect', { x: String(mx - 12), y: String(my - 11), width: '24', height: '22', rx: '6', fill: '#ffffff', stroke: '#55606e', 'stroke-width': '1' }));
-    const costText = makeSvg('text', { x: String(mx), y: String(my + 4), 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#1f2937' });
-    costText.textContent = String(edge.cost);
-    svgEl.appendChild(costText);
-  }
-
   const log = (msg: string): void => {
     demoState.history.unshift({ summary: msg });
     demoState.revision += 1;
   };
 
-  for (const city of DEMO_CITY_COORDS) {
+  const germanyMapBadge = el('map-badge');
+  germanyMapBadge.textContent = 'Germany (42 cities)';
+
+  for (const city of GERMANY_CITY_COORDS) {
+    const colors = REGION_COLORS[city.region];
     const owners = demoState.cityOwners[city.id] ?? [];
-    const maxSlots = city.metropolis ? 1 : 3;
     const alreadyOwned = owners.includes(active.seatId);
-    const hasRoom = owners.length < maxSlots;
-    const canBuildHere = demoState.phase === 'construction' && !alreadyOwned && hasRoom && active.cash >= city.cost;
+    const hasRoom = owners.length < 3;
+    const cost = 10 + owners.length * 5;
+    const canBuildHere = demoState.phase === 'construction' && !alreadyOwned && hasRoom && active.cash >= cost;
 
     const g = makeSvg('g', { transform: `translate(${city.x}, ${city.y})` });
     if (canBuildHere) {
       g.style.cursor = 'pointer';
-      g.appendChild(makeSvg('circle', { r: '31', fill: 'none', stroke: '#f59e0b', 'stroke-width': '4', 'stroke-dasharray': '6 3' }));
+      g.appendChild(makeSvg('circle', { r: '22', fill: 'none', stroke: '#f59e0b', 'stroke-width': '3.5', 'stroke-dasharray': '5 3' }));
       g.addEventListener('click', () => {
-        active.cash -= city.cost;
+        active.cash -= cost;
         active.connectedCities += 1;
         demoState.cityOwners[city.id] = [...owners, active.seatId];
-        log(`${active.displayName} built in ${city.name} for ${city.cost} E (${active.connectedCities} total).`);
+        log(`${active.displayName} built in ${city.name} for ${cost} E (${active.connectedCities} total).`);
         if (active.connectedCities >= 5) {
           demoState.phase = 'finished';
           log(`Demo complete! ${active.displayName} reached 5 cities.`);
@@ -504,16 +494,16 @@ function renderDemo(): void {
       });
     }
 
-    g.appendChild(makeSvg('circle', { r: '24', fill: '#ffffff', stroke: city.metropolis ? '#b45309' : '#1f2937', 'stroke-width': '2.5' }));
-    for (let s = 0; s < maxSlots; s++) {
+    g.appendChild(makeSvg('circle', { r: '16', fill: colors.fill, stroke: colors.stroke, 'stroke-width': '2.5' }));
+    for (let s = 0; s < 3; s++) {
       const owner = owners[s];
-      const fill = owner === 'seat-1' ? '#2563eb' : owner === 'seat-2' ? '#b91c1c' : '#f3f4f6';
-      const offsetX = maxSlots === 1 ? -5 : -16 + s * 11.5;
-      g.appendChild(makeSvg('rect', { x: String(offsetX), y: '-8', width: '9', height: '16', rx: '2', fill, stroke: '#4b5563', 'stroke-width': '1' }));
+      const fill = owner === 'seat-1' ? '#2563eb' : owner === 'seat-2' ? '#b91c1c' : '#ffffff';
+      const offsetX = -11 + s * 8;
+      g.appendChild(makeSvg('rect', { x: String(offsetX), y: '-5', width: '6', height: '10', rx: '1.5', fill, stroke: '#374151', 'stroke-width': '0.8' }));
     }
 
-    const label = makeSvg('text', { y: '41', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#111827' });
-    label.textContent = canBuildHere ? `${city.name} ($${city.cost})` : city.name;
+    const label = makeSvg('text', { y: '28', 'text-anchor': 'middle', 'font-size': '10', 'font-weight': '700', fill: '#111827' });
+    label.textContent = canBuildHere ? `${city.name} ($${cost})` : city.name;
     g.appendChild(label);
     svgEl.appendChild(g);
   }
